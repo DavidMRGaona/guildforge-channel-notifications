@@ -15,6 +15,7 @@ use Modules\ChannelNotifications\Application\Services\ChannelConfigServiceInterf
 use Modules\ChannelNotifications\Domain\Enums\ContentType;
 use Modules\ChannelNotifications\Notifications\ContentPublishedNotification;
 use Modules\ChannelNotifications\Notifications\NotificationTarget;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Modules\ModuleTestCase;
 
 final class ContentPublishedObserverTest extends ModuleTestCase
@@ -213,59 +214,77 @@ final class ContentPublishedObserverTest extends ModuleTestCase
         );
     }
 
-    public function test_event_with_free_price_shows_gratis(): void
+    #[DataProvider('eventPrices')]
+    public function test_the_announcement_says_who_pays_what(?float $memberPrice, ?float $nonMemberPrice, string $expected): void
     {
         EventModel::factory()->create([
             'is_published' => true,
-            'member_price' => null,
-            'non_member_price' => null,
+            'member_price' => $memberPrice,
+            'non_member_price' => $nonMemberPrice,
         ]);
 
-        Notification::assertSentTo(
-            new NotificationTarget,
-            function (ContentPublishedNotification $notification): bool {
-                $message = $notification->getMessage();
+        $this->assertSame([$expected], $this->announcedPrices());
+    }
 
-                $this->assertSame('Gratis', $message->extraData['price']);
-
-                return true;
-            },
-        );
+    /**
+     * @return iterable<string, array{?float, ?float, string}>
+     */
+    public static function eventPrices(): iterable
+    {
+        yield 'no price at all' => [null, null, 'Gratis'];
+        yield 'free for members only' => [null, 10.0, 'Socios: gratis · No socios: 10,00 €'];
+        // It may be a members-only event: never said to be free for the rest
+        yield 'only the member price' => [5.0, null, 'Socios: 5,00 €'];
+        yield 'different prices' => [5.0, 8.5, 'Socios: 5,00 € · No socios: 8,50 €'];
+        yield 'the same price for everybody' => [8.0, 8.0, '8,00 €'];
     }
 
     public function test_the_price_texts_come_from_the_module_translations(): void
     {
         $this->overrideTranslations([
             'messages.prices.free' => 'Free entry',
-            'messages.prices.member_and_non_member' => 'Members :member_price · Others :non_member_price',
-            'messages.prices.single' => ':price EUR',
+            'messages.prices.member_and_non_member' => 'Members :member_price / Others :non_member_price',
+            'messages.prices.free_for_members' => 'Members free / Others :non_member_price',
+            'messages.prices.member_only' => 'Members :member_price',
+            'messages.prices.single' => 'Everybody :price',
         ]);
 
-        EventModel::factory()->create(['is_published' => true, 'member_price' => null, 'non_member_price' => null]);
-        EventModel::factory()->create(['is_published' => true, 'member_price' => 10, 'non_member_price' => 15]);
-        EventModel::factory()->create(['is_published' => true, 'member_price' => 8, 'non_member_price' => 8]);
+        foreach ([[null, null], [10, 15], [null, 15], [10, null], [8, 8]] as [$memberPrice, $nonMemberPrice]) {
+            EventModel::factory()->create([
+                'is_published' => true,
+                'member_price' => $memberPrice,
+                'non_member_price' => $nonMemberPrice,
+            ]);
+        }
 
+        $this->assertSame([
+            'Free entry',
+            'Members 10,00 € / Others 15,00 €',
+            'Members free / Others 15,00 €',
+            'Members 10,00 €',
+            'Everybody 8,00 €',
+        ], $this->announcedPrices());
+    }
+
+    /**
+     * The {price} of every announcement sent, in order.
+     *
+     * @return list<string>
+     */
+    private function announcedPrices(): array
+    {
         $prices = [];
         Notification::assertSentTo(
             new NotificationTarget,
             function (ContentPublishedNotification $notification) use (&$prices): bool {
-                $prices[] = $notification->getMessage()->extraData['price'];
+                // The amount and the symbol are separated by a no-break space
+                $prices[] = str_replace("\u{A0}", ' ', $notification->getMessage()->extraData['price']);
 
                 return true;
             },
         );
 
-        $this->assertSame(['Free entry', 'Members 10.00 · Others 15.00', '8.00 EUR'], $prices);
-    }
-
-    public function test_the_spanish_price_texts(): void
-    {
-        $this->assertSame('Gratis', __('channel-notifications::messages.prices.free'));
-        $this->assertSame(
-            'Socios: 10€ · No socios: 15€',
-            __('channel-notifications::messages.prices.member_and_non_member', ['member_price' => '10', 'non_member_price' => '15']),
-        );
-        $this->assertSame('8€', __('channel-notifications::messages.prices.single', ['price' => '8']));
+        return $prices;
     }
 
     /**
