@@ -96,8 +96,10 @@ return [
     // Event price shown in the {price} placeholder
     'prices' => [
         'free' => 'Gratis',
-        'member_and_non_member' => 'Socios: :member_price€ · No socios: :non_member_price€',
-        'single' => ':price€',
+        'member_and_non_member' => 'Socios: :member_price · No socios: :non_member_price',
+        'free_for_members' => 'Socios: gratis · No socios: :non_member_price',
+        'member_only' => 'Socios: :member_price',
+        'single' => ':price',
     ],
 
     // General surveys announced when they open (core event GeneralSurveyOpened)
@@ -161,7 +163,7 @@ return [
             'date' => '15/03/2026 10:00',
             'end_date' => '16/03/2026 20:00',
             'location' => 'Local de la asociación',
-            'price' => '10€',
+            'price' => '10,00 €',
             'tags' => 'warhammer, torneo, 40K',
         ],
         'article' => [

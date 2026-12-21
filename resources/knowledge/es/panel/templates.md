@@ -35,7 +35,7 @@ Para volver a la plantilla por defecto, borra todo el texto del campo y guarda.
 | `{tags}` | Las etiquetas, separadas por comas | Eventos, artículos y galerías |
 | `{date}` y `{end_date}` | La fecha y hora de inicio y de fin | Eventos |
 | `{location}` | La ubicación | Eventos |
-| `{price}` | El precio: «Gratis», un solo precio o el de socios y no socios | Eventos |
+| `{price}` | El precio: «Gratis», una sola cantidad si es la misma para todo el mundo, o lo que paga cada cual, como «Socios: gratis · No socios: 10,00 €» | Eventos |
 | `{author}` | Quien firma el artículo | Artículos |
 | `{photo_count}` | Cuántas fotos tiene | Galerías |
 | `{close_date}` | Cuándo cierra, o «Sin fecha de cierre» | Encuestas |

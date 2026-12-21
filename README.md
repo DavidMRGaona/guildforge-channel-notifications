@@ -83,7 +83,7 @@ En WhatsApp se envía un mensaje por destinatario con la API de WhatsApp Cloud (
 | `{date}` | Fecha y hora de inicio | Eventos |
 | `{end_date}` | Fecha y hora de fin | Eventos |
 | `{location}` | Ubicación | Eventos |
-| `{price}` | Precio (socios / no socios, o «Gratis») | Eventos |
+| `{price}` | Precio (para socios y no socios, uno solo si es el mismo, o «Gratis») | Eventos |
 | `{author}` | Autor | Artículos |
 | `{photo_count}` | Número de fotos | Galerías |
 | `{close_date}` | Cierre de la encuesta, o «Sin fecha de cierre» | Encuestas |

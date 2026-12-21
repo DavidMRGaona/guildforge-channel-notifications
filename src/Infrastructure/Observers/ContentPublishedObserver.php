@@ -11,6 +11,7 @@ use App\Infrastructure\Persistence\Eloquent\Models\GalleryModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 use LogicException;
 use Modules\ChannelNotifications\Domain\Enums\ContentType;
@@ -169,25 +170,40 @@ final readonly class ContentPublishedObserver
         ];
     }
 
+    /**
+     * What the event costs, and for whom, as its page says it: no member price means free for
+     * members, but no non-member price is only left out, since it may be a members-only event.
+     */
     private function formatPrice(Model $model): string
     {
-        $memberPrice = $model->getAttribute('member_price');
-        $nonMemberPrice = $model->getAttribute('non_member_price');
+        /** @var EventModel $model */
+        $memberPrice = $model->member_price;
+        $nonMemberPrice = $model->non_member_price;
 
-        if ($memberPrice === null && $nonMemberPrice === null) {
-            return __('channel-notifications::messages.prices.free');
-        }
+        return match (true) {
+            $memberPrice === null && $nonMemberPrice === null => __('channel-notifications::messages.prices.free'),
+            $memberPrice === null => __('channel-notifications::messages.prices.free_for_members', [
+                'non_member_price' => $this->formatAmount((string) $nonMemberPrice),
+            ]),
+            $nonMemberPrice === null => __('channel-notifications::messages.prices.member_only', [
+                'member_price' => $this->formatAmount($memberPrice),
+            ]),
+            $memberPrice === $nonMemberPrice => __('channel-notifications::messages.prices.single', [
+                'price' => $this->formatAmount($memberPrice),
+            ]),
+            default => __('channel-notifications::messages.prices.member_and_non_member', [
+                'member_price' => $this->formatAmount($memberPrice),
+                'non_member_price' => $this->formatAmount($nonMemberPrice),
+            ]),
+        };
+    }
 
-        if ($memberPrice !== null && $nonMemberPrice !== null && $memberPrice !== $nonMemberPrice) {
-            return __('channel-notifications::messages.prices.member_and_non_member', [
-                'member_price' => (string) $memberPrice,
-                'non_member_price' => (string) $nonMemberPrice,
-            ]);
-        }
-
-        return __('channel-notifications::messages.prices.single', [
-            'price' => (string) ($memberPrice ?? $nonMemberPrice),
-        ]);
+    /**
+     * Decimal separator and symbol position follow the site's language, as on the website.
+     */
+    private function formatAmount(string $amount): string
+    {
+        return (string) Number::currency((float) $amount, in: 'EUR', locale: app()->getLocale());
     }
 
     /**
