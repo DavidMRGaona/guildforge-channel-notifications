@@ -40,21 +40,22 @@ final readonly class ContentPublishedObserver
     /**
      * The panel saves tags and photos after the record itself, and the core runs no
      * transaction around it that could be waited for, so the announcement is prepared once
-     * the request (or command, or job) is done, from what is stored by then.
+     * the request (or command, or job) is done, from what is stored by then: nothing, when it
+     * was withdrawn or deleted meanwhile.
      */
     private function dispatchNotification(Model $model): void
     {
         defer(function () use ($model): void {
             $stored = $model->newQuery()->find($model->getKey());
 
-            if (! $stored instanceof Model) {
+            if (! $stored instanceof Model || $stored->getAttribute('is_published') !== true) {
                 return;
             }
 
             $contentType = ContentType::fromModelClass($stored::class);
             $message = $this->buildMessage($stored, $contentType);
 
-            Notification::send(new NotificationTarget, new ContentPublishedNotification($message));
+            Notification::send(new NotificationTarget, new ContentPublishedNotification($message, (string) $stored->getKey()));
         });
     }
 
