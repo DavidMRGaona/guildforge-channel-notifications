@@ -59,6 +59,6 @@ Hace falta el permiso **Gestionar notificaciones a canales**. Los administradore
 - **No aparece Notificaciones a canales en el menú**: te falta el permiso, o el módulo no está habilitado.
 - **La prueba llega, pero los anuncios no**: comprueba que pulsaste **Guardar** y que el tipo de contenido está marcado en ese canal. Los anuncios reales salen en segundo plano: si tampoco llegan así, avisa a quien mantiene la web para que revise la cola de tareas.
 - **Un canal falla y los demás no**: un fallo en un canal no frena a los otros. Revisa sus credenciales y prueba de nuevo con **Enviar prueba**.
-- **No sé si un anuncio ha fallado**: los fallos de los anuncios reales no se muestran en el panel; quedan en el registro de errores de la web.
+- **No sé si un anuncio ha fallado**: los fallos de los anuncios reales no se muestran en el panel. Quedan en el registro de errores de la web.
 
 [[action:filament.admin.configuracion.pages.notification-channel-settings|Abrir las notificaciones a canales]]

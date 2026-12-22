@@ -17,7 +17,7 @@ Cada canal tiene una plantilla por tipo de contenido: cuatro canales por cuatro 
 
 1. En el menú lateral, abre **Sistema**, luego **Configuración** y elige **Notificaciones a canales**.
 2. Abre la pestaña del canal. Con **Canal activo** encendido, despliega **Plantillas de mensajes**.
-3. Escribe en **Plantilla de eventos**, **Plantilla de artículos**, **Plantilla de galerías** o **Plantilla de encuestas**. Mientras está vacía, el campo muestra en gris la plantilla por defecto; puedes copiarla y cambiarla.
+3. Escribe en **Plantilla de eventos**, **Plantilla de artículos**, **Plantilla de galerías** o **Plantilla de encuestas**. Mientras está vacía, el campo muestra en gris la plantilla por defecto. Puedes copiarla y cambiarla.
 4. Usa los placeholders que salen debajo de cada campo: se cambian por el dato real al enviar.
 5. Pulsa **Enviar prueba** para ver cómo queda y luego **Guardar**.
 
@@ -35,19 +35,19 @@ Para volver a la plantilla por defecto, borra todo el texto del campo y guarda.
 | `{tags}` | Las etiquetas, separadas por comas | Eventos, artículos y galerías |
 | `{date}` y `{end_date}` | La fecha y hora de inicio y de fin | Eventos |
 | `{location}` | La ubicación | Eventos |
-| `{price}` | El precio: «Gratis», una sola cantidad si es la misma para todo el mundo, o lo que paga cada cual, como «Socios: gratis · No socios: 10,00 €» | Eventos |
+| `{price}` | El precio: "Gratis", una sola cantidad si es la misma para todo el mundo, o lo que paga cada cual, como "Socios: gratis · No socios: 10,00 €" | Eventos |
 | `{author}` | Quien firma el artículo | Artículos |
 | `{photo_count}` | Cuántas fotos tiene | Galerías |
-| `{close_date}` | Cuándo cierra, o «Sin fecha de cierre» | Encuestas |
-| `{survey_kind}` | «Nueva encuesta» o «Nuevo sondeo» | Encuestas |
+| `{close_date}` | Cuándo cierra, o "Sin fecha de cierre" | Encuestas |
+| `{survey_kind}` | "Nueva encuesta" o "Nuevo sondeo" | Encuestas |
 
 Un placeholder que no es de ese tipo no se rellena: puede salir tal cual en el mensaje.
 
 ## Lo que cambia según el canal
 
 - **Telegram**: admite HTML sencillo, como `<b>negrita</b>` o `<a href="{url}">Ver evento</a>`.
-- **Discord** y **Slack**: el título y el enlace ya salen aparte, encima del texto. La plantilla es lo que va debajo. En Discord, la negrita es `**así**`; en Slack, `*así*`.
-- **WhatsApp**: texto sin formato HTML; la negrita es `*así*`. Pon `{url}` si quieres que lleve el enlace.
+- **Discord** y **Slack**: el título y el enlace ya salen aparte, encima del texto. La plantilla es lo que va debajo. En Discord, la negrita es `**así**` y, en Slack, `*así*`.
+- **WhatsApp**: texto sin formato HTML. La negrita es `*así*`. Pon `{url}` si quieres que lleve el enlace.
 
 > [!TIP]
 > Si el contenido tiene imagen, Telegram y WhatsApp ponen el texto como pie de foto, y esos pies tienen un límite de longitud más corto que un mensaje normal. Las plantillas breves dan menos problemas.
