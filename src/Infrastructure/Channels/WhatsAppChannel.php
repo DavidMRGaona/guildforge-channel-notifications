@@ -63,7 +63,8 @@ final class WhatsAppChannel
 
         $url = "https://graph.facebook.com/v21.0/{$data['phone_number_id']}/messages";
 
-        foreach ($recipients as $recipient) {
+        // The log says which recipient failed by its place in the list, never by its number
+        foreach ($recipients as $position => $recipient) {
             try {
                 $payload = $this->buildPayload($data, $recipient);
                 $response = Http::timeout(10)
@@ -71,15 +72,16 @@ final class WhatsAppChannel
                     ->post($url, $payload);
 
                 if ($response->failed()) {
+                    // Not the body: Meta may repeat the number in its error text
                     Log::warning('WhatsApp notification failed', [
-                        'recipient' => $recipient,
+                        'recipient_position' => $position + 1,
                         'status' => $response->status(),
-                        'body' => $response->body(),
+                        'error_code' => $response->json('error.code'),
                     ]);
                 }
             } catch (\Throwable $e) {
                 Log::warning('WhatsApp notification error', [
-                    'recipient' => $recipient,
+                    'recipient_position' => $position + 1,
                     'error' => $e->getMessage(),
                 ]);
             }

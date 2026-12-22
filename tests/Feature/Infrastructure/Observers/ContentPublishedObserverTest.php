@@ -173,12 +173,13 @@ final class ContentPublishedObserverTest extends ModuleTestCase
 
         Notification::assertSentTo(
             new NotificationTarget,
-            function (ContentPublishedNotification $notification): bool {
+            function (ContentPublishedNotification $notification) use ($user): bool {
                 $message = $notification->getMessage();
 
-                $this->assertArrayHasKey('author', $message->extraData);
+                // The id, never the name: it is read when the message is sent
+                $this->assertSame((string) $user->id, $message->authorId);
+                $this->assertArrayNotHasKey('author', $message->extraData);
                 $this->assertArrayHasKey('tags', $message->extraData);
-                $this->assertSame('John Doe', $message->extraData['author']);
                 $this->assertSame('RPG', $message->extraData['tags']);
 
                 return true;

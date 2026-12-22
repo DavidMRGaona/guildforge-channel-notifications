@@ -24,4 +24,9 @@ interface ChannelConfigServiceInterface
     public function getTemplate(NotificationChannel $channel, ContentType $contentType): string;
 
     public function getDefaultTemplate(NotificationChannel $channel, ContentType $contentType): string;
+
+    /**
+     * Whether the settings were ever saved. Until then nothing can have been sent to any channel.
+     */
+    public function wasEverConfigured(): bool;
 }
