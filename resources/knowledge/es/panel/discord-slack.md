@@ -38,7 +38,7 @@ Por eso las plantillas por defecto de Discord y Slack no repiten el título ni e
 
 ## Si algo no sale bien
 
-- **«Error al enviar el mensaje de prueba: HTTP 404»** (o 401, 403): la URL del webhook no es correcta o el webhook se ha borrado. Crea otro y pega su URL.
-- **No llega nada a Slack**: comprueba que el webhook es del canal que miras; cada webhook entrante publica en un solo canal.
+- **"Error al enviar el mensaje de prueba: HTTP 404"** (o 401, 403): la URL del webhook no es correcta o el webhook se ha borrado. Crea otro y pega su URL.
+- **No llega nada a Slack**: comprueba que el webhook es del canal que miras. Cada webhook entrante publica en un solo canal.
 
 [[action:filament.admin.configuracion.pages.notification-channel-settings|Abrir las notificaciones a canales]]

@@ -33,8 +33,8 @@ Con la API, cada destinatario recibe su propio mensaje: con imagen y el texto de
 
 ## Si algo no sale bien
 
-- **No llega a un número**: revisa que lleva el código de país. Meta solo entrega mensajes de texto libre a quien ha escrito a tu número de empresa en las últimas 24 horas; fuera de ese plazo, el mensaje no llega.
-- **La prueba solo llega a una persona**: es normal. La prueba va solo al primer número de **Destinatarios**; los anuncios reales van a todos.
-- **«Falta rellenar en el formulario: la URL del webhook, o bien …»**: no hay ni URL del webhook ni todos los datos de la API (destinatarios, token de acceso e ID del número de teléfono). Rellena una de las dos vías completa; no hace falta guardar para probar.
+- **No llega a un número**: revisa que lleva el código de país. Meta solo entrega mensajes de texto libre a quien ha escrito a tu número de empresa en las últimas 24 horas. Fuera de ese plazo, el mensaje no llega.
+- **La prueba solo llega a una persona**: es normal. La prueba va solo al primer número de **Destinatarios**. Los anuncios reales van a todos.
+- **"Falta rellenar en el formulario: la URL del webhook, o bien …"**: no hay ni URL del webhook ni todos los datos de la API (destinatarios, token de acceso e ID del número de teléfono). Rellena una de las dos vías completa. No hace falta guardar para probar.
 
 [[action:filament.admin.configuracion.pages.notification-channel-settings|Abrir las notificaciones a canales]]

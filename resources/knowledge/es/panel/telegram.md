@@ -32,12 +32,12 @@ Desde ese momento, cada contenido de los tipos marcados que se publique sale en 
 
 ## Formato del mensaje
 
-Telegram lee el mensaje como HTML sencillo. En las plantillas puedes usar etiquetas como `<b>`, `<i>` o `<a href="{url}">`. Los valores que se rellenan solos (el título, el extracto…) se escapan, así que un título con «&» o «<» no rompe el mensaje.
+Telegram lee el mensaje como HTML sencillo. En las plantillas puedes usar etiquetas como `<b>`, `<i>` o `<a href="{url}">`. Los valores que se rellenan solos (el título, el extracto…) se escapan, así que un título con "&" o "<" no rompe el mensaje.
 
 ## Si algo no sale bien
 
-- **«Error al enviar el mensaje de prueba: Unauthorized»**: el token no es correcto. Cópialo de nuevo desde @BotFather.
-- **«… chat not found»**: el ID del chat no es correcto, o el bot no está en ese grupo o canal.
+- **"Error al enviar el mensaje de prueba: Unauthorized"**: el token no es correcto. Cópialo de nuevo desde @BotFather.
+- **"… chat not found"**: el ID del chat no es correcto, o el bot no está en ese grupo o canal.
 - **El bot no puede publicar en el canal**: hazlo administrador del canal.
 
 [[action:filament.admin.configuracion.pages.notification-channel-settings|Abrir las notificaciones a canales]]

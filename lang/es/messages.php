@@ -90,7 +90,7 @@ return [
         'author' => 'Autor del artículo',
         'photo_count' => 'Número de fotos de la galería',
         'close_date' => 'Cierre de la encuesta',
-        'survey_kind' => '«Nueva encuesta» o «Nuevo sondeo»',
+        'survey_kind' => '"Nueva encuesta" o "Nuevo sondeo"',
     ],
 
     // Event price shown in the {price} placeholder
