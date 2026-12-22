@@ -9,7 +9,7 @@ Módulo de GuildForge que avisa en canales externos (Telegram, Discord, Slack y 
 - **Encuestas**: escucha el evento del core `GeneralSurveyOpened`, que despacha el módulo de encuestas; ninguno de los dos importa al otro.
 - **Canal × tipo de contenido**: cada canal recibe solo los tipos que se marquen (eventos, artículos, galerías, encuestas o cualquier combinación).
 - **Plantillas personalizables**: 16 plantillas (4 canales × 4 tipos de contenido) con placeholders; si una plantilla está vacía se usa la plantilla por defecto.
-- **Envío en cola**: la notificación implementa `ShouldQueue`, así que necesita un worker de colas en marcha.
+- **Envío en cola**: la notificación implementa `ShouldQueue`, así que necesita un worker de colas en marcha. Justo antes de enviar a cada canal se comprueba que el evento, artículo o galería siga publicado, y si no lo está no se anuncia.
 - **Credenciales cifradas**: tokens y URLs de webhook se guardan cifrados en la tabla `settings`.
 - **Envío de prueba**: cada canal tiene un botón para mandar un mensaje de prueba desde el panel.
 - **Sin frontend**: el módulo no añade páginas públicas ni rutas propias.

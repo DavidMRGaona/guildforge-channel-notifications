@@ -32,7 +32,7 @@ enum ContentType: string
      * (a survey, told by the core's GeneralSurveyOpened; a forum discussion, told by
      * ForumDiscussionStarted).
      *
-     * @return class-string|null
+     * @return class-string<EventModel|ArticleModel|GalleryModel>|null
      */
     public function modelClass(): ?string
     {

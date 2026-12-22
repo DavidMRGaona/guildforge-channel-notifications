@@ -13,14 +13,20 @@ use Modules\ChannelNotifications\Domain\Enums\ContentType;
 use Modules\ChannelNotifications\Domain\Enums\NotificationChannel;
 use Modules\ChannelNotifications\Domain\ValueObjects\NotificationMessage;
 use Modules\ChannelNotifications\Infrastructure\Services\AnnouncedAuthorName;
+use Modules\ChannelNotifications\Infrastructure\Services\PublishedContent;
 use Modules\ChannelNotifications\Infrastructure\Services\TemplateRenderer;
 
 final class ContentPublishedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
+    /**
+     * @param  string|null  $contentId  The announced record, looked up again before sending; null
+     *                                  for content announced from an event, which has none
+     */
     public function __construct(
         private readonly NotificationMessage $message,
+        private readonly ?string $contentId = null,
     ) {}
 
     public function getMessage(): NotificationMessage
@@ -44,6 +50,19 @@ final class ContentPublishedNotification extends Notification implements ShouldQ
         }
 
         return $channels;
+    }
+
+    /**
+     * Asked in the queue, once per channel and attempt, right before sending: content withdrawn
+     * or deleted since it was queued is not announced, as its link would lead nowhere. A job
+     * queued by an earlier version has no id (`??` covers the property such a job leaves
+     * uninitialised) and goes out unchecked.
+     */
+    public function shouldSend(object $notifiable, string $channel): bool
+    {
+        $contentId = $this->contentId ?? null;
+
+        return $contentId === null || app(PublishedContent::class)->has($this->message->contentType, $contentId);
     }
 
     /**
