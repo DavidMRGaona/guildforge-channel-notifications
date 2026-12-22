@@ -17,7 +17,7 @@ Módulo de GuildForge que avisa en canales externos (Telegram, Discord, Slack y 
 
 ## Requisitos
 
-- GuildForge core `^3.35`
+- GuildForge core `^3.117.0` (contrato de datos personales, core#1055)
 - PHP >= 8.5, Laravel >= 13, Filament 5
 
 El core rechaza el módulo si no se cumplen (`module.json` → `requires`).
@@ -84,7 +84,7 @@ En WhatsApp se envía un mensaje por destinatario con la API de WhatsApp Cloud (
 | `{end_date}` | Fecha y hora de fin | Eventos |
 | `{location}` | Ubicación | Eventos |
 | `{price}` | Precio (para socios y no socios, uno solo si es el mismo, o «Gratis») | Eventos |
-| `{author}` | Autor | Artículos |
+| `{author}` | Autor, leído al enviar. Vacío si su cuenta está desactivada o anonimizada | Artículos |
 | `{photo_count}` | Número de fotos | Galerías |
 | `{close_date}` | Cierre de la encuesta, o «Sin fecha de cierre» | Encuestas |
 | `{survey_kind}` | «Nueva encuesta» o «Nuevo sondeo» | Encuestas |
@@ -114,7 +114,7 @@ Contenido publicado
           → el canal envía por HTTP (API de Telegram, webhook de Discord o Slack, API de WhatsApp / webhook)
 ```
 
-Los fallos de envío se registran en el log y no interrumpen el resto de canales.
+Los fallos de envío se registran en el log, sin teléfonos, y no interrumpen el resto de canales.
 
 ### Formato por canal
 
@@ -124,6 +124,18 @@ Los fallos de envío se registran en el log y no interrumpen el resto de canales
 | Discord | Embed (título, descripción, color, enlace) | Sí, salvo en las encuestas |
 | Slack | Blocks (cabecera, texto, imagen, botón con enlace) | Sí, salvo en las encuestas |
 | WhatsApp | Texto, o imagen con pie de foto | Sí, salvo en las encuestas |
+
+## Datos personales
+
+El módulo da al core una fuente de datos personales (`channel-notifications.announcements`):
+
+| Qué | Dónde queda | Al pedir una copia | Al anonimizar la cuenta |
+|-----|-------------|--------------------|--------------------------|
+| Nombre de quien firma un artículo (nombre público o, sin él, el de la cuenta) | En los canales externos. La web no lo guarda ni apunta qué envió | Se listan sus artículos publicados o que lo estuvieron, con la advertencia de que su nombre pudo salir | No hay nada que borrar en el módulo. Lo ya publicado en un canal se borra a mano allí |
+| Teléfonos de destinatarios de WhatsApp y chat de Telegram | Ajustes del módulo | No salen: no van ligados a ninguna cuenta ni correo | Se quitan a mano |
+| Título y extracto de temas del foro | En los canales externos | No salen: el anuncio no lleva su autor | Se borran a mano en el canal |
+
+Los trabajos en cola llevan el id del autor, nunca su nombre: se lee al enviar, y no se nombra a quien tenga la cuenta desactivada o anonimizada. Los fallos de WhatsApp se registran con la posición del destinatario en la lista, sin el número.
 
 ## Permisos
 
@@ -189,7 +201,10 @@ channel-notifications/
 │   │   ├── Channels/              # TelegramChannel, DiscordChannel, SlackChannel, WhatsAppChannel
 │   │   ├── Observers/
 │   │   │   └── ContentPublishedObserver.php
+│   │   ├── PersonalData/
+│   │   │   └── AnnouncementsPersonalDataSource.php
 │   │   └── Services/
+│   │       ├── AnnouncedAuthorName.php
 │   │       ├── ChannelConfigService.php
 │   │       └── TemplateRenderer.php
 │   ├── Listeners/

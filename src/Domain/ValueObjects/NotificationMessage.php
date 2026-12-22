@@ -18,7 +18,21 @@ final readonly class NotificationMessage
         public string $contentUrl,
         public ContentType $contentType,
         public array $extraData = [],
+        public ?string $authorId = null,
     ) {}
+
+    public function withExtra(string $key, string $value): self
+    {
+        return new self(
+            $this->title,
+            $this->excerpt,
+            $this->imageUrl,
+            $this->contentUrl,
+            $this->contentType,
+            [...$this->extraData, $key => $value],
+            $this->authorId ?? null,
+        );
+    }
 
     /**
      * @return array<string, string>

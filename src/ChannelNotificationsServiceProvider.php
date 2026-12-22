@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\ChannelNotifications;
 
 use App\Application\Modules\DTOs\PermissionDTO;
+use App\Application\PersonalData\Contracts\PersonalDataSourceInterface;
 use App\Domain\Forum\Events\ForumDiscussionStarted;
 use App\Domain\Surveys\Events\GeneralSurveyOpened;
 use App\Infrastructure\Persistence\Eloquent\Models\ArticleModel;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Event;
 use Modules\ChannelNotifications\Application\Services\ChannelConfigServiceInterface;
 use Modules\ChannelNotifications\Filament\Pages\NotificationChannelSettings;
 use Modules\ChannelNotifications\Infrastructure\Observers\ContentPublishedObserver;
+use Modules\ChannelNotifications\Infrastructure\PersonalData\AnnouncementsPersonalDataSource;
 use Modules\ChannelNotifications\Infrastructure\Services\ChannelConfigService;
 use Modules\ChannelNotifications\Listeners\AnnounceForumDiscussion;
 use Modules\ChannelNotifications\Listeners\AnnounceGeneralSurvey;
@@ -48,6 +50,14 @@ final class ChannelNotificationsServiceProvider extends ModuleServiceProvider
         Event::listen(GeneralSurveyOpened::class, AnnounceGeneralSurvey::class);
         // The forum module dispatches it, if installed, for the discussions it lets be announced
         Event::listen(ForumDiscussionStarted::class, AnnounceForumDiscussion::class);
+    }
+
+    /**
+     * @return list<class-string<PersonalDataSourceInterface>>
+     */
+    public function registerPersonalDataSources(): array
+    {
+        return [AnnouncementsPersonalDataSource::class];
     }
 
     /**

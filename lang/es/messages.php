@@ -66,6 +66,31 @@ return [
         ],
     ],
 
+    // What the module tells about the personal data it sends out
+    'personal_data' => [
+        'label' => 'Anuncios en canales externos',
+        'categories' => [
+            'author' => 'Nombre de quien firma los artículos anunciados fuera de la web',
+            'author_purpose' => 'Anunciar lo que se publica en Telegram, Discord, Slack o WhatsApp. Lo ya enviado a un canal no se puede retirar desde la web, hay que borrarlo a mano en el canal',
+            'recipients' => 'Teléfonos de quienes reciben los anuncios por WhatsApp y chat de destino de Telegram',
+            'recipients_purpose' => 'Enviarles los anuncios. No van ligados a ninguna cuenta ni correo, así que no salen en las copias de datos ni se borran con una cuenta: se quitan a mano en los ajustes',
+            'forum' => 'Título y extracto de los temas del foro anunciados',
+            'forum_purpose' => 'Anunciar el tema en los canales. El anuncio no lleva su autor, por eso no sale en las copias de datos',
+        ],
+        'record' => [
+            'title' => 'Tu nombre en los anuncios de artículos',
+            'what_label' => 'Qué pudo salir',
+            'what' => 'Tu nombre público, o el nombre de tu cuenta si no tenías nombre público',
+            'where_label' => 'Dónde',
+            'where' => 'En los canales de Telegram, Discord, Slack o WhatsApp que la web tuviera activos al publicar',
+            'sent_label' => 'Si se envió',
+            'sent' => 'No consta: la web no guarda registro de los envíos',
+            'withdraw_label' => 'Cómo retirarlo',
+            'withdraw' => 'La web no puede retirar lo ya publicado en un canal. Pide a la asociación que lo borre a mano',
+            'articles_label' => 'Artículos',
+        ],
+    ],
+
     // Content types
     'content_types' => [
         'event' => 'Eventos',

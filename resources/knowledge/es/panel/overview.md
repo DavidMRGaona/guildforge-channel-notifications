@@ -6,7 +6,7 @@ category: site-settings
 audience: panel
 order: 60
 featured: true
-keywords: [notificaciones, canales, avisos, anunciar, anuncio, difundir, redes, telegram, discord, slack, whatsapp, grupo, bot, webhook, publicar, cómo funciona, introducción, qué es]
+keywords: [datos personales, privacidad, borrar, teléfonos, notificaciones, canales, avisos, anunciar, anuncio, difundir, redes, telegram, discord, slack, whatsapp, grupo, bot, webhook, publicar, cómo funciona, introducción, qué es]
 related: [channel-notifications.panel.telegram, channel-notifications.panel.discord-slack, channel-notifications.panel.whatsapp, channel-notifications.panel.templates, channel-notifications.panel.test-message, core.panel.roles-and-permissions]
 conditions:
   permissions:
@@ -53,6 +53,14 @@ Al terminar, pulsa **Guardar**.
 ## Quién puede configurarlo
 
 Hace falta el permiso **Gestionar notificaciones a canales**. Los administradores lo tienen siempre. Para dárselo a alguien más, añádelo a uno de sus roles en **Roles**. Esa persona también tiene que poder entrar en el panel.
+
+## Datos personales
+
+- **Nombre de quien firma un artículo**: sale en el anuncio si la plantilla lleva `{author}`, como las plantillas por defecto. Es su nombre público o, si no lo tiene, el nombre de su cuenta. Se lee al enviar, así que no se nombra a nadie cuya cuenta esté desactivada o anonimizada en ese momento.
+- **Lo ya publicado en un canal no se puede retirar desde la web.** Si alguien pide que se quite su nombre, borra los mensajes a mano en cada canal.
+- **Teléfonos de WhatsApp**: los **Destinatarios** no van ligados a ninguna cuenta, así que no salen en las copias de datos ni se borran al dar de baja una cuenta. Apunta solo números de quien haya pedido recibir los anuncios y quítalos cuando te lo pidan.
+
+Quien descarga sus datos ve sus artículos que pudieron anunciarse. La web no guarda registro de los envíos.
 
 ## Si algo no sale bien
 

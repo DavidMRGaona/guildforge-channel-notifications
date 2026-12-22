@@ -11,6 +11,7 @@ use Illuminate\Notifications\Notification;
 use Modules\ChannelNotifications\Application\Services\ChannelConfigServiceInterface;
 use Modules\ChannelNotifications\Domain\Enums\NotificationChannel;
 use Modules\ChannelNotifications\Domain\ValueObjects\NotificationMessage;
+use Modules\ChannelNotifications\Infrastructure\Services\AnnouncedAuthorName;
 use Modules\ChannelNotifications\Infrastructure\Services\TemplateRenderer;
 
 final class ContentPublishedNotification extends Notification implements ShouldQueue
@@ -110,7 +111,7 @@ final class ContentPublishedNotification extends Notification implements ShouldQ
         $template = $config->getTemplate(NotificationChannel::WhatsApp, $this->message->contentType);
         $guildName = app(SiteBrandingServiceInterface::class)->siteName();
         $renderer = app(TemplateRenderer::class);
-        $text = $renderer->render($template, $this->message, $guildName);
+        $text = $renderer->render($template, $this->messageToSend(), $guildName);
 
         return [
             'access_token' => $credentials['access_token'],
@@ -131,6 +132,22 @@ final class ContentPublishedNotification extends Notification implements ShouldQ
         $renderer = app(TemplateRenderer::class);
         $guildName = app(SiteBrandingServiceInterface::class)->siteName();
 
-        return $renderer->render($template, $this->message, $guildName, $escapeHtml);
+        return $renderer->render($template, $this->messageToSend(), $guildName, $escapeHtml);
+    }
+
+    /**
+     * The queued message with the author's name, as the account has it now. A message without an
+     * author id (a test message, or one queued by an earlier version) is sent as it is: `??` also
+     * covers the property an older job leaves uninitialised.
+     */
+    private function messageToSend(): NotificationMessage
+    {
+        $authorId = $this->message->authorId ?? null;
+
+        if ($authorId === null) {
+            return $this->message;
+        }
+
+        return $this->message->withExtra('author', app(AnnouncedAuthorName::class)->of($authorId));
     }
 }

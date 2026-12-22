@@ -67,6 +67,8 @@ final readonly class ContentPublishedObserver
             contentUrl: $this->getContentUrl($model, $contentType),
             contentType: $contentType,
             extraData: $this->getExtraData($model, $contentType),
+            // The id alone: the name is read when the message is sent, so no queued job holds it
+            authorId: $contentType === ContentType::Article ? (string) $model->getAttribute('author_id') : null,
         );
     }
 
@@ -151,10 +153,8 @@ final readonly class ContentPublishedObserver
      */
     private function getArticleData(Model $model): array
     {
-        /** @var ArticleModel $model */
         return [
             'tags' => $this->getTagNames($model),
-            'author' => (string) ($model->author->display_name ?? $model->author->name),
         ];
     }
 
