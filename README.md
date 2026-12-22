@@ -131,11 +131,14 @@ El módulo da al core una fuente de datos personales (`channel-notifications.ann
 
 | Qué | Dónde queda | Al pedir una copia | Al anonimizar la cuenta |
 |-----|-------------|--------------------|--------------------------|
-| Nombre de quien firma un artículo (nombre público o, sin él, el de la cuenta) | En los canales externos. La web no lo guarda ni apunta qué envió | Se listan sus artículos publicados o que lo estuvieron, con la advertencia de que su nombre pudo salir | No hay nada que borrar en el módulo. Lo ya publicado en un canal se borra a mano allí |
+| Nombre de quien firma un artículo (nombre público o, sin él, el de la cuenta) | En los canales externos. La web no lo guarda ni apunta qué envió | Se listan los artículos que hoy firma y que están o estuvieron publicados con fecha, con la advertencia de que su nombre pudo salir y de que la lista puede no estar completa | No hay nada que borrar en el módulo. Lo ya publicado en un canal se borra a mano allí |
 | Teléfonos de destinatarios de WhatsApp y chat de Telegram | Ajustes del módulo | No salen: no van ligados a ninguna cuenta ni correo | Se quitan a mano |
 | Título y extracto de temas del foro | En los canales externos | No salen: el anuncio no lleva su autor | Se borran a mano en el canal |
+| Imágenes de eventos, artículos y galerías, en las que puede salir gente | En los canales externos | No salen: no van ligadas a ninguna cuenta | Se borran a mano en el canal |
 
-Los trabajos en cola llevan el id del autor, nunca su nombre: se lee al enviar, y no se nombra a quien tenga la cuenta desactivada o anonimizada. Los fallos de WhatsApp se registran con la posición del destinatario en la lista, sin el número.
+La web no guarda registro de los envíos, así que la lista de artículos sale de lo que la cuenta firma hoy. Puede faltar alguno (publicado sin fecha y retirado, borrado o que ahora firma otra persona) y puede haber alguno que se anunció cuando lo firmaba otra. No se lista nada mientras la página de ajustes no se haya guardado nunca: basta guardarla una vez, aunque sea con todo apagado.
+
+Los trabajos en cola llevan el id del autor, nunca su nombre: se lee al enviar, y no se nombra a quien tenga la cuenta desactivada o anonimizada. Un bot sale con el nombre que enseña la web. Los anuncios de artículos encolados por una versión anterior salen sin autor. Los fallos de WhatsApp se registran con la posición del destinatario en la lista, sin el número.
 
 ## Permisos
 

@@ -9,6 +9,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 use Modules\ChannelNotifications\Application\Services\ChannelConfigServiceInterface;
+use Modules\ChannelNotifications\Domain\Enums\ContentType;
 use Modules\ChannelNotifications\Domain\Enums\NotificationChannel;
 use Modules\ChannelNotifications\Domain\ValueObjects\NotificationMessage;
 use Modules\ChannelNotifications\Infrastructure\Services\AnnouncedAuthorName;
@@ -136,18 +137,19 @@ final class ContentPublishedNotification extends Notification implements ShouldQ
     }
 
     /**
-     * The queued message with the author's name, as the account has it now. A message without an
-     * author id (a test message, or one queued by an earlier version) is sent as it is: `??` also
-     * covers the property an older job leaves uninitialised.
+     * The queued message with the article's author, as the account is named now. An article
+     * queued by an earlier version has no author id (`??` covers the property such a job leaves
+     * uninitialised) but carries a name, which may be of an account deleted since: it goes
+     * without one.
      */
     private function messageToSend(): NotificationMessage
     {
-        $authorId = $this->message->authorId ?? null;
-
-        if ($authorId === null) {
+        if ($this->message->contentType !== ContentType::Article) {
             return $this->message;
         }
 
-        return $this->message->withExtra('author', app(AnnouncedAuthorName::class)->of($authorId));
+        $authorId = $this->message->authorId ?? null;
+
+        return $this->message->withExtra('author', $authorId === null ? '' : app(AnnouncedAuthorName::class)->of($authorId));
     }
 }

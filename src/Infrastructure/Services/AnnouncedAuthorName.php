@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\ChannelNotifications\Infrastructure\Services;
 
+use App\Application\Bots\Services\BotsInterface;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 
 /**
@@ -12,10 +13,18 @@ use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
  */
 final readonly class AnnouncedAuthorName
 {
+    public function __construct(private BotsInterface $bots) {}
+
     public function of(string $userId): string
     {
-        // Bots sign articles too, and every query leaves them out unless asked
-        $author = UserModel::query()->withBots()->find($userId);
+        // A bot signs articles too, and is named as the site shows it, never by the label of its account
+        $bot = $this->bots->describe([$userId])[strtolower($userId)] ?? null;
+
+        if ($bot !== null) {
+            return $bot->name;
+        }
+
+        $author = UserModel::query()->find($userId, ['id', 'name', 'display_name', 'anonymized_at']);
 
         if (! $author instanceof UserModel || $author->anonymized_at !== null) {
             return '';

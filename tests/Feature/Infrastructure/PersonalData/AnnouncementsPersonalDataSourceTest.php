@@ -60,13 +60,50 @@ final class AnnouncementsPersonalDataSourceTest extends PersonalDataSourceTestCa
         $this->assertStringContainsString('a mano', $export->records[0]->fields['Cómo retirarlo']);
     }
 
-    public function test_it_hands_over_nothing_when_no_channel_was_ever_configured(): void
+    public function test_it_hands_over_nothing_until_the_settings_are_saved_once(): void
     {
         $subject = $this->personalDataAccountSubject(PersonalDataPerson::make());
         $this->article((string) $subject->userId(), ['is_published' => true, 'published_at' => now()->subDay()]);
 
         $this->assertTrue($this->personalDataSource()->exportFor($subject)->isEmpty());
         $this->assertSame(PersonalDataErasureOutcome::Erased, $this->personalDataSource()->eraseFor($subject)->outcome);
+    }
+
+    /** Saving the page with every channel off counts: something may have been on before */
+    public function test_saving_the_settings_with_everything_off_is_enough(): void
+    {
+        $this->saveSetting('notifications_telegram_enabled', '0');
+        $subject = $this->personalDataAccountSubject(PersonalDataPerson::make());
+        $this->article((string) $subject->userId(), ['is_published' => true, 'published_at' => now()->subDay()]);
+
+        $this->assertFalse($this->personalDataSource()->exportFor($subject)->isEmpty());
+    }
+
+    /**
+     * An article published without a date and taken down looks like a draft: the copy cannot
+     * list it, so it says why the list may be short instead of coming back empty.
+     */
+    public function test_an_article_with_no_trace_of_its_publication_still_gets_an_explanation(): void
+    {
+        $this->saveSetting('notifications_telegram_enabled', '1');
+        $subject = $this->personalDataAccountSubject(PersonalDataPerson::make());
+        $this->article((string) $subject->userId(), ['is_published' => false, 'published_at' => null]);
+
+        $export = $this->personalDataSource()->exportFor($subject);
+
+        $this->assertSame([], $export->data['articles']);
+        $this->assertTrue($export->data['listMayBeIncomplete']);
+        $this->assertSame('Ninguno con constancia de haberse publicado', $export->records[0]->fields['Artículos']);
+        $this->assertStringContainsString('publicado sin fecha y retirado', $export->records[0]->fields['Qué puede faltar o sobrar']);
+        $this->assertSame(PersonalDataErasureOutcome::Anonymized, $this->personalDataSource()->eraseFor($subject)->outcome);
+    }
+
+    public function test_it_describes_the_images_that_go_out(): void
+    {
+        $labels = array_column($this->personalDataSource()->describe(), 'label');
+
+        $this->assertCount(4, $labels);
+        $this->assertStringContainsString('Imágenes', implode(' ', $labels));
     }
 
     public function test_it_hands_over_nothing_to_somebody_who_signed_no_article(): void

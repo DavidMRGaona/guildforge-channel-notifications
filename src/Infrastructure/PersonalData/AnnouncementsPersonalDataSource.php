@@ -51,17 +51,18 @@ final readonly class AnnouncementsPersonalDataSource implements PersonalDataSour
             $category('author', PersonalDataLegalBasis::LegitimateInterests),
             $category('recipients', PersonalDataLegalBasis::Consent),
             $category('forum', PersonalDataLegalBasis::LegitimateInterests),
+            $category('images', PersonalDataLegalBasis::Consent),
         ];
     }
 
     public function exportFor(PersonalDataSubject $subject): PersonalDataExportDTO
     {
-        $articles = $this->announcedArticlesOf($subject);
-
-        if ($articles->isEmpty()) {
+        // An explanation even with nothing to list: an article taken down may have left no trace
+        if (! $this->maySignAnnouncements($subject)) {
             return PersonalDataExportDTO::nothing();
         }
 
+        $articles = $this->listedArticlesOf($subject);
         $text = static fn (string $name): string => __("channel-notifications::messages.personal_data.record.{$name}");
 
         return new PersonalDataExportDTO(
@@ -72,13 +73,17 @@ final readonly class AnnouncementsPersonalDataSource implements PersonalDataSour
                     'publishedAt' => $this->timezone->iso($article->published_at),
                 ])->all()),
                 'sendsRecorded' => false,
+                'listMayBeIncomplete' => true,
             ],
             [new PersonalDataRecordDTO($text('title'), [
                 $text('what_label') => $text('what'),
                 $text('where_label') => $text('where'),
                 $text('sent_label') => $text('sent'),
                 $text('withdraw_label') => $text('withdraw'),
-                $text('articles_label') => $articles->map(fn (ArticleModel $article): string => $this->line($article))->implode(', '),
+                $text('articles_label') => $articles->isEmpty()
+                    ? $text('no_articles')
+                    : $articles->map(fn (ArticleModel $article): string => $this->line($article))->implode(', '),
+                $text('scope_label') => $text('scope'),
             ])],
         );
     }
@@ -89,30 +94,43 @@ final readonly class AnnouncementsPersonalDataSource implements PersonalDataSour
      */
     public function eraseFor(PersonalDataSubject $subject): PersonalDataErasureDTO
     {
-        return $this->announcedArticlesOf($subject)->isEmpty()
-            ? PersonalDataErasureDTO::erased()
-            : PersonalDataErasureDTO::anonymized();
+        return $this->maySignAnnouncements($subject)
+            ? PersonalDataErasureDTO::anonymized()
+            : PersonalDataErasureDTO::erased();
     }
 
     /**
-     * The articles the account signed that are published or were: a publication date already
+     * Whether the account signs any article and something could have been sent at all.
+     */
+    private function maySignAnnouncements(PersonalDataSubject $subject): bool
+    {
+        return $subject->isAccount()
+            && $this->config->wasEverConfigured()
+            && $this->signedBy($subject)->exists();
+    }
+
+    /**
+     * The articles the account signs that are published or were: a publication date already
      * passed is all that is left of one taken down.
      *
      * @return Collection<int, ArticleModel>
      */
-    private function announcedArticlesOf(PersonalDataSubject $subject): Collection
+    private function listedArticlesOf(PersonalDataSubject $subject): Collection
     {
-        if (! $subject->isAccount() || ! $this->config->wasEverConfigured()) {
-            return new Collection;
-        }
-
-        return ArticleModel::query()
-            ->where('author_id', $subject->userId())
+        return $this->signedBy($subject)
             ->where(static fn (Builder $query) => $query
                 ->where('is_published', true)
                 ->orWhere('published_at', '<=', now()))
             ->orderBy('published_at')
-            ->get();
+            ->get(['id', 'title', 'published_at']);
+    }
+
+    /**
+     * @return Builder<ArticleModel>
+     */
+    private function signedBy(PersonalDataSubject $subject): Builder
+    {
+        return ArticleModel::query()->where('author_id', $subject->userId());
     }
 
     private function line(ArticleModel $article): string

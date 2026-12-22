@@ -57,10 +57,11 @@ Hace falta el permiso **Gestionar notificaciones a canales**. Los administradore
 ## Datos personales
 
 - **Nombre de quien firma un artículo**: sale en el anuncio si la plantilla lleva `{author}`, como las plantillas por defecto. Es su nombre público o, si no lo tiene, el nombre de su cuenta. Se lee al enviar, así que no se nombra a nadie cuya cuenta esté desactivada o anonimizada en ese momento.
+- **Imágenes**: la imagen de un evento, un artículo o una galería sale con su anuncio. Antes de publicar una en la que se reconozca a alguien, comprueba que puede difundirse también en los canales.
 - **Lo ya publicado en un canal no se puede retirar desde la web.** Si alguien pide que se quite su nombre, borra los mensajes a mano en cada canal.
 - **Teléfonos de WhatsApp**: los **Destinatarios** no van ligados a ninguna cuenta, así que no salen en las copias de datos ni se borran al dar de baja una cuenta. Apunta solo números de quien haya pedido recibir los anuncios y quítalos cuando te lo pidan.
 
-Quien descarga sus datos ve sus artículos que pudieron anunciarse. La web no guarda registro de los envíos.
+Quien descarga sus datos ve los artículos que hoy firma y que están o estuvieron publicados. Puede faltar alguno (publicado sin fecha y retirado, borrado o con otra firma ahora), porque la web no guarda registro de los envíos.
 
 ## Si algo no sale bien
 

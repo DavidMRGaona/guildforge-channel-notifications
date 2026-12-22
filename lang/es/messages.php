@@ -76,6 +76,8 @@ return [
             'recipients_purpose' => 'Enviarles los anuncios. No van ligados a ninguna cuenta ni correo, así que no salen en las copias de datos ni se borran con una cuenta: se quitan a mano en los ajustes',
             'forum' => 'Título y extracto de los temas del foro anunciados',
             'forum_purpose' => 'Anunciar el tema en los canales. El anuncio no lleva su autor, por eso no sale en las copias de datos',
+            'images' => 'Imágenes de eventos, artículos y galerías anunciados, en las que puede salir gente',
+            'images_purpose' => 'Acompañar el anuncio en Telegram, Discord, Slack o WhatsApp. No van ligadas a ninguna cuenta, así que no salen en las copias de datos. Las ya enviadas se borran a mano en cada canal',
         ],
         'record' => [
             'title' => 'Tu nombre en los anuncios de artículos',
@@ -88,6 +90,9 @@ return [
             'withdraw_label' => 'Cómo retirarlo',
             'withdraw' => 'La web no puede retirar lo ya publicado en un canal. Pide a la asociación que lo borre a mano',
             'articles_label' => 'Artículos',
+            'no_articles' => 'Ninguno con constancia de haberse publicado',
+            'scope_label' => 'Qué puede faltar o sobrar',
+            'scope' => 'La lista son los artículos que hoy firma tu cuenta y que están o estuvieron publicados con fecha. Puede faltar alguno publicado sin fecha y retirado, borrado o que ahora firma otra persona, y puede haber alguno que se anunció cuando lo firmaba otra persona',
         ],
     ],
 

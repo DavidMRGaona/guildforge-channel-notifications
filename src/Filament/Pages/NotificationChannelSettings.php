@@ -34,6 +34,7 @@ use Illuminate\Support\Facades\Log;
 use Modules\ChannelNotifications\Domain\Enums\ContentType;
 use Modules\ChannelNotifications\Domain\Enums\NotificationChannel;
 use Modules\ChannelNotifications\Domain\ValueObjects\NotificationMessage;
+use Modules\ChannelNotifications\Infrastructure\Channels\RefusedTestMessage;
 use Modules\ChannelNotifications\Infrastructure\Services\TemplateRenderer;
 use RuntimeException;
 use Throwable;
@@ -252,7 +253,10 @@ final class NotificationChannelSettings extends Page implements HasForms
                 ->success()
                 ->send();
         } catch (Throwable $e) {
-            Log::error('Test notification failed', ['channel' => $channelValue, 'error' => $e->getMessage()]);
+            // A provider may repeat the recipient's number in its error text: on screen, never in the log
+            Log::error('Test notification failed', $e instanceof RefusedTestMessage
+                ? ['channel' => $channelValue, 'status' => $e->status, 'error_code' => $e->errorCode]
+                : ['channel' => $channelValue, 'error' => $e->getMessage()]);
 
             Notification::make()
                 ->title(__('channel-notifications::messages.settings.actions.test_error', ['error' => $e->getMessage()]))
@@ -611,7 +615,13 @@ final class NotificationChannelSettings extends Page implements HasForms
                 ]);
 
             if ($response->failed()) {
-                throw new RuntimeException($response->json('error.message', "HTTP {$response->status()}"));
+                $code = $response->json('error.code');
+
+                throw new RefusedTestMessage(
+                    (string) $response->json('error.message', "HTTP {$response->status()}"),
+                    $response->status(),
+                    is_numeric($code) ? (int) $code : null,
+                );
             }
         }
 

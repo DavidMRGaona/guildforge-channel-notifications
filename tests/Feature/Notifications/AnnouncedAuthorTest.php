@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Modules\ChannelNotifications\Tests\Feature\Notifications;
 
+use App\Application\Services\SiteBrandingServiceInterface;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use Modules\ChannelNotifications\Application\Services\ChannelConfigServiceInterface;
 use Modules\ChannelNotifications\Domain\Enums\ContentType;
+use Modules\ChannelNotifications\Domain\Enums\NotificationChannel;
 use Modules\ChannelNotifications\Domain\ValueObjects\NotificationMessage;
+use Modules\ChannelNotifications\Infrastructure\Services\TemplateRenderer;
 use Modules\ChannelNotifications\Notifications\ContentPublishedNotification;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
 use ReflectionProperty;
 use Tests\Support\Modules\ModuleTestCase;
@@ -76,6 +80,45 @@ final class AnnouncedAuthorTest extends ModuleTestCase
         $this->assertSame('By []', $this->announcementBy((string) $author->id)->toTelegram()['text']);
     }
 
+    public function test_a_bot_without_a_name_of_its_own_is_announced_as_the_site_shows_it(): void
+    {
+        $bot = UserModel::factory()->create(['bot_key' => 'example.herald', 'name' => 'internal-label', 'display_name' => null]);
+
+        $siteName = app(SiteBrandingServiceInterface::class)->siteName();
+
+        $this->assertSame("By [{$siteName}]", $this->announcementBy((string) $bot->id)->toTelegram()['text']);
+    }
+
+    #[DataProvider('channels')]
+    public function test_the_default_template_leaves_no_lone_sign_when_nobody_is_named(NotificationChannel $channel): void
+    {
+        $template = (string) __("channel-notifications::messages.defaults.{$channel->value}.article");
+
+        $text = (new TemplateRenderer)->render($template, new NotificationMessage(
+            title: 'A chronicle',
+            excerpt: 'What happened',
+            imageUrl: null,
+            contentUrl: 'https://example.com/articulos/a-chronicle',
+            contentType: ContentType::Article,
+            extraData: ['author' => '', 'tags' => 'rol'],
+        ), 'Guild');
+
+        $this->assertStringNotContainsString('✍', $text);
+        $this->assertStringNotContainsString("\n\n\n", $text);
+        $this->assertStringStartsNotWith("\n", $text);
+        $this->assertStringContainsString('What happened', $text);
+    }
+
+    /**
+     * @return iterable<string, array{NotificationChannel}>
+     */
+    public static function channels(): iterable
+    {
+        foreach (NotificationChannel::cases() as $channel) {
+            yield $channel->value => [$channel];
+        }
+    }
+
     public function test_a_bot_that_signs_an_article_is_named(): void
     {
         $bot = UserModel::factory()->create(['bot_key' => 'example.herald', 'display_name' => 'Herald']);
@@ -84,10 +127,11 @@ final class AnnouncedAuthorTest extends ModuleTestCase
     }
 
     /**
-     * A job queued by an earlier version has no author id at all: the property is left
-     * uninitialised when it is read back, and the name it carried is still the one to send.
+     * A job queued by an earlier version has no author id at all (the property is left
+     * uninitialised when it is read back) but carries a name, which may belong to an account
+     * deleted since: it is sent without it.
      */
-    public function test_an_announcement_queued_before_the_update_is_still_sent(): void
+    public function test_an_announcement_queued_before_the_update_names_nobody(): void
     {
         $class = new ReflectionClass(NotificationMessage::class);
         $message = $class->newInstanceWithoutConstructor();
@@ -99,7 +143,7 @@ final class AnnouncedAuthorTest extends ModuleTestCase
             (new ReflectionProperty(NotificationMessage::class, $property))->setValue($message, $value);
         }
 
-        $this->assertSame('By [Quillfeather]', (new ContentPublishedNotification($message))->toTelegram()['text']);
+        $this->assertSame('By []', (new ContentPublishedNotification($message))->toTelegram()['text']);
     }
 
     private function announcementBy(string $authorId): ContentPublishedNotification
