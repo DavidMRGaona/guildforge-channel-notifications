@@ -26,6 +26,11 @@ final class TemplateRenderer
             );
         }
 
+        // A line holding only the author and its sign would be left as a lone emoji
+        if (($placeholders['{author}'] ?? null) === '') {
+            $template = ltrim(preg_replace('/^[^\p{L}\p{N}\r\n{}<]*\{author\}[^\p{L}\p{N}\r\n{}>]*(\r?\n|$)/mu', '', $template) ?? $template, "\r\n");
+        }
+
         return str_replace(
             array_keys($placeholders),
             array_values($placeholders),

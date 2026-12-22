@@ -12,7 +12,9 @@ use App\Filament\Clusters\SettingsCluster;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\Client\Request;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Livewire\Livewire;
 use Modules\ChannelNotifications\Domain\Enums\ContentType;
 use Modules\ChannelNotifications\Filament\Pages\NotificationChannelSettings;
@@ -334,6 +336,31 @@ final class NotificationChannelSettingsTest extends ModuleTestCase
 
         Http::assertSent(static fn (Request $request): bool => $request->url() === 'https://graph.facebook.com/v21.0/555/messages'
             && $request['to'] === '34612345678');
+    }
+
+    public function test_a_refused_whatsapp_test_shows_the_text_on_screen_but_never_logs_it(): void
+    {
+        $logged = [];
+        Log::listen(static function (MessageLogged $entry) use (&$logged): void {
+            $logged[] = $entry->message.' '.json_encode($entry->context);
+        });
+        $error = '34612345678 is not an allowed recipient';
+        Http::fake(['graph.facebook.com/*' => Http::response(['error' => ['code' => 131030, 'message' => $error]], 400)]);
+
+        Livewire::test(NotificationChannelSettings::class)
+            ->fillForm([
+                'notifications_whatsapp_enabled' => true,
+                'notifications_whatsapp_recipients' => '34612345678',
+                'notifications_whatsapp_access_token' => 'tok',
+                'notifications_whatsapp_phone_number_id' => '555',
+            ])
+            ->call('sendTest', 'whatsapp', 'event')
+            ->assertNotified(__('channel-notifications::messages.settings.actions.test_error', ['error' => $error]));
+
+        $this->assertCount(1, $logged);
+        $this->assertStringContainsString('"status":400', $logged[0]);
+        $this->assertStringContainsString('"error_code":131030', $logged[0]);
+        $this->assertStringNotContainsString('34612345678', $logged[0]);
     }
 
     public function test_the_test_message_says_the_channel_is_disabled_instead_of_asking_to_save(): void

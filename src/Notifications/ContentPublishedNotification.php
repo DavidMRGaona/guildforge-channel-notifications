@@ -9,8 +9,10 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 use Modules\ChannelNotifications\Application\Services\ChannelConfigServiceInterface;
+use Modules\ChannelNotifications\Domain\Enums\ContentType;
 use Modules\ChannelNotifications\Domain\Enums\NotificationChannel;
 use Modules\ChannelNotifications\Domain\ValueObjects\NotificationMessage;
+use Modules\ChannelNotifications\Infrastructure\Services\AnnouncedAuthorName;
 use Modules\ChannelNotifications\Infrastructure\Services\PublishedContent;
 use Modules\ChannelNotifications\Infrastructure\Services\TemplateRenderer;
 
@@ -129,7 +131,7 @@ final class ContentPublishedNotification extends Notification implements ShouldQ
         $template = $config->getTemplate(NotificationChannel::WhatsApp, $this->message->contentType);
         $guildName = app(SiteBrandingServiceInterface::class)->siteName();
         $renderer = app(TemplateRenderer::class);
-        $text = $renderer->render($template, $this->message, $guildName);
+        $text = $renderer->render($template, $this->messageToSend(), $guildName);
 
         return [
             'access_token' => $credentials['access_token'],
@@ -150,6 +152,23 @@ final class ContentPublishedNotification extends Notification implements ShouldQ
         $renderer = app(TemplateRenderer::class);
         $guildName = app(SiteBrandingServiceInterface::class)->siteName();
 
-        return $renderer->render($template, $this->message, $guildName, $escapeHtml);
+        return $renderer->render($template, $this->messageToSend(), $guildName, $escapeHtml);
+    }
+
+    /**
+     * The queued message with the article's author, as the account is named now. An article
+     * queued by an earlier version has no author id (`??` covers the property such a job leaves
+     * uninitialised) but carries a name, which may be of an account deleted since: it goes
+     * without one.
+     */
+    private function messageToSend(): NotificationMessage
+    {
+        if ($this->message->contentType !== ContentType::Article) {
+            return $this->message;
+        }
+
+        $authorId = $this->message->authorId ?? null;
+
+        return $this->message->withExtra('author', $authorId === null ? '' : app(AnnouncedAuthorName::class)->of($authorId));
     }
 }

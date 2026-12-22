@@ -22,6 +22,15 @@ final readonly class ChannelConfigService implements ChannelConfigServiceInterfa
         return in_array($value, ['1', 'true', true], true);
     }
 
+    public function wasEverConfigured(): bool
+    {
+        // The settings page writes every channel's switch on each save, on or off
+        return array_any(
+            NotificationChannel::cases(),
+            fn (NotificationChannel $channel): bool => $this->settings->get($channel->settingsPrefix().'_enabled') !== null,
+        );
+    }
+
     /**
      * @return array<string, string>
      */

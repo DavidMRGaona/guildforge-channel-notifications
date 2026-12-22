@@ -11,6 +11,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
@@ -180,10 +181,18 @@ final class WithdrawnContentTest extends ModuleTestCase
         $this->app->make(DeferredCallbackCollection::class)->invoke();
     }
 
+    /**
+     * One job at a time: a worker that loops is stopped by the core as soon as the enabled
+     * modules are not the ones it booted with, as here. That every job was run is checked, or
+     * "nothing was announced" would hold with the queue untouched.
+     */
     private function runQueue(): void
     {
-        Artisan::call('queue:work', ['connection' => 'database', '--stop-when-empty' => true, '--memory' => 1024]);
+        for ($jobs = 0; $jobs < 50 && DB::table('jobs')->exists(); $jobs++) {
+            Artisan::call('queue:work', ['connection' => 'database', '--once' => true]);
+        }
 
+        $this->assertDatabaseCount('jobs', 0);
         $this->assertDatabaseCount('failed_jobs', 0);
     }
 

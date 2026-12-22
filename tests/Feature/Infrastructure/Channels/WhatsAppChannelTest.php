@@ -6,7 +6,9 @@ namespace Modules\ChannelNotifications\Tests\Feature\Infrastructure\Channels;
 
 use App\Application\Services\SettingsServiceInterface;
 use Illuminate\Http\Client\Request;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Modules\ChannelNotifications\Application\Services\ChannelConfigServiceInterface;
 use Modules\ChannelNotifications\Domain\Enums\ContentType;
 use Modules\ChannelNotifications\Domain\Enums\NotificationChannel;
@@ -295,6 +297,44 @@ final class WhatsAppChannelTest extends ModuleTestCase
         $channel->send(new NotificationTarget, $notification);
 
         Http::assertSentCount(2);
+    }
+
+    public function test_a_failed_send_writes_no_phone_number_to_the_log(): void
+    {
+        $logged = [];
+        Log::listen(static function (MessageLogged $entry) use (&$logged): void {
+            $logged[] = $entry->message.' '.json_encode($entry->context);
+        });
+
+        Http::fake([
+            '*' => Http::sequence()
+                ->push(['error' => ['code' => 131030, 'message' => '34600000001 is not an allowed recipient']], 400)
+                ->pushFailedConnection('timed out'),
+        ]);
+
+        $this->mockConfigService(
+            accessToken: 'EAAx-test-token',
+            phoneNumberId: '1234567890',
+            recipients: '34600000001,34600000002',
+            template: '{title}',
+        );
+
+        $notification = new ContentPublishedNotification(
+            new NotificationMessage(
+                title: 'Test event',
+                excerpt: 'Test description',
+                imageUrl: null,
+                contentUrl: 'https://example.com/eventos/test',
+                contentType: ContentType::Event,
+            ),
+        );
+
+        (new WhatsAppChannel)->send(new NotificationTarget, $notification);
+
+        $this->assertCount(2, $logged);
+        $this->assertStringContainsString('131030', $logged[0]);
+        $this->assertStringNotContainsString('34600000001', implode(' ', $logged));
+        $this->assertStringNotContainsString('34600000002', implode(' ', $logged));
     }
 
     public function test_it_trims_whitespace_from_recipients(): void
