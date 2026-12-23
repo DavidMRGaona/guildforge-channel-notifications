@@ -38,6 +38,7 @@ final readonly class AnnounceGeneralSurvey
             ],
         );
 
-        Notification::send(new NotificationTarget, new ContentPublishedNotification($message));
+        // `??` covers an event an earlier core serialized, which leaves the property uninitialised
+        Notification::send(new NotificationTarget, new ContentPublishedNotification($message, $event->surveyId, $event->sourceType ?? null));
     }
 }

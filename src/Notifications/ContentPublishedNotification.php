@@ -21,12 +21,24 @@ final class ContentPublishedNotification extends Notification implements ShouldQ
     use Queueable;
 
     /**
-     * @param  string|null  $contentId  The announced record, looked up again before sending; null
-     *                                  for content announced from an event, which has none
+     * Seconds before each new attempt: without a wait the queue uses them all up at once, and a
+     * database or a channel that is away for a moment would lose the announcement.
+     *
+     * @var list<int>
+     */
+    public array $backoff = [30, 120];
+
+    /**
+     * @param  string|null  $contentId  The announced record, asked about again before sending; null
+     *                                  when nobody can be asked
+     * @param  string|null  $sourceType  Who answers for it when it is another module's: the
+     *                                   `sourceType` of the core event that announced it. Null for
+     *                                   the core's own models
      */
     public function __construct(
         private readonly NotificationMessage $message,
         private readonly ?string $contentId = null,
+        private readonly ?string $sourceType = null,
     ) {}
 
     public function getMessage(): NotificationMessage
@@ -54,15 +66,18 @@ final class ContentPublishedNotification extends Notification implements ShouldQ
 
     /**
      * Asked in the queue, once per channel and attempt, right before sending: content withdrawn
-     * or deleted since it was queued is not announced, as its link would lead nowhere. A job
-     * queued by an earlier version has no id (`??` covers the property such a job leaves
-     * uninitialised) and goes out unchecked.
+     * or deleted since it was queued is not announced, as its link would lead nowhere. When it
+     * cannot be asked this throws: the queue tries again, and nothing is sent once its attempts are
+     * over. A job queued by an earlier version has no id or no type (`??` covers the properties such
+     * a job leaves uninitialised), and neither has what an earlier version of another module
+     * announces: it goes out unchecked.
      */
     public function shouldSend(object $notifiable, string $channel): bool
     {
         $contentId = $this->contentId ?? null;
 
-        return $contentId === null || app(PublishedContent::class)->has($this->message->contentType, $contentId);
+        return $contentId === null
+            || app(PublishedContent::class)->has($this->message->contentType, $contentId, $this->message->contentUrl, $this->sourceType ?? null);
     }
 
     /**

@@ -23,7 +23,7 @@ Las notificaciones a canales publican un mensaje en los grupos y canales de {{si
 
 - Editar algo que ya estaba publicado no manda otro mensaje.
 - Si despublicas un contenido y lo vuelves a publicar, se anuncia otra vez.
-- Si despublicas o borras un contenido antes de que salga su mensaje, no se anuncia. Lo que ya ha salido no se retira de los canales.
+- Si despublicas o borras un contenido antes de que salga su mensaje, no se anuncia. Tampoco una encuesta que se cierra ni un tema del foro que se oculta. Lo que ya ha salido no se retira de los canales.
 - Cada canal solo recibe los tipos de contenido que marques en él.
 
 El mensaje lleva el título, un extracto de hasta 200 caracteres, el enlace y, en eventos, artículos y galerías, la imagen si la tiene. Las encuestas salen sin imagen.
