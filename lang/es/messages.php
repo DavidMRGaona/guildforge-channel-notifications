@@ -82,7 +82,7 @@ return [
         'record' => [
             'title' => 'Tu nombre en los anuncios de artículos',
             'what_label' => 'Qué pudo salir',
-            'what' => 'Tu nombre público, o el nombre de tu cuenta si no tenías nombre público',
+            'what' => 'Tu nombre público. Si no lo tenías o tu cuenta estaba desactivada, el nombre de la asociación. En los anuncios enviados con versiones anteriores pudo salir el nombre de tu cuenta si no tenías nombre público',
             'where_label' => 'Dónde',
             'where' => 'En los canales de Telegram, Discord, Slack o WhatsApp que la web tuviera activos al publicar',
             'sent_label' => 'Si se envió',

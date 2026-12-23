@@ -56,37 +56,55 @@ final class AnnouncedAuthorTest extends ModuleTestCase
         $this->assertSame('By [Inkwell]', $announcement->toTelegram()['text']);
     }
 
-    public function test_an_account_without_public_name_is_announced_with_its_name(): void
+    /**
+     * Never the account's own name, which is usually name and surnames: the rule of the site's pages
+     * (core#1164).
+     */
+    #[DataProvider('missingPublicNames')]
+    public function test_the_site_signs_for_an_account_without_public_name(?string $displayName): void
     {
-        $author = UserModel::factory()->create(['name' => 'Ursula Zweig', 'display_name' => null]);
+        $author = UserModel::factory()->create(['name' => 'Ursula Zweig', 'display_name' => $displayName]);
 
-        $this->assertSame('By [Ursula Zweig]', $this->announcementBy((string) $author->id)->toTelegram()['text']);
+        $this->assertSame("By [{$this->siteName()}]", $this->announcementBy((string) $author->id)->toTelegram()['text']);
     }
 
-    public function test_a_deactivated_account_is_not_named(): void
+    /**
+     * @return iterable<string, array{?string}>
+     */
+    public static function missingPublicNames(): iterable
     {
-        $author = UserModel::factory()->create(['display_name' => 'Quillfeather']);
+        yield 'none' => [null];
+        yield 'blank' => ['  '];
+    }
+
+    public function test_the_site_signs_for_a_deactivated_account(): void
+    {
+        $author = UserModel::factory()->create(['name' => 'Ursula Zweig', 'display_name' => 'Quillfeather']);
         $announcement = $this->announcementBy((string) $author->id);
 
         $author->delete();
 
-        $this->assertSame('By []', $announcement->toTelegram()['text']);
+        $this->assertSame("By [{$this->siteName()}]", $announcement->toTelegram()['text']);
     }
 
-    public function test_an_anonymized_account_is_not_named(): void
+    public function test_the_site_signs_for_an_account_that_no_longer_exists(): void
+    {
+        $this->assertSame("By [{$this->siteName()}]", $this->announcementBy('0b5c3a1e-8f7d-4c2b-9a6e-1d2f3a4b5c6d')->toTelegram()['text']);
+    }
+
+    /** What the core leaves in its name is chosen in the settings and names nobody */
+    public function test_an_anonymized_account_signs_as_the_site_shows_it(): void
     {
         $author = UserModel::factory()->create(['name' => 'Anónimo', 'display_name' => null, 'anonymized_at' => now()]);
 
-        $this->assertSame('By []', $this->announcementBy((string) $author->id)->toTelegram()['text']);
+        $this->assertSame('By [Anónimo]', $this->announcementBy((string) $author->id)->toTelegram()['text']);
     }
 
     public function test_a_bot_without_a_name_of_its_own_is_announced_as_the_site_shows_it(): void
     {
         $bot = UserModel::factory()->create(['bot_key' => 'example.herald', 'name' => 'internal-label', 'display_name' => null]);
 
-        $siteName = app(SiteBrandingServiceInterface::class)->siteName();
-
-        $this->assertSame("By [{$siteName}]", $this->announcementBy((string) $bot->id)->toTelegram()['text']);
+        $this->assertSame("By [{$this->siteName()}]", $this->announcementBy((string) $bot->id)->toTelegram()['text']);
     }
 
     #[DataProvider('channels')]
@@ -144,6 +162,11 @@ final class AnnouncedAuthorTest extends ModuleTestCase
         }
 
         $this->assertSame('By []', (new ContentPublishedNotification($message))->toTelegram()['text']);
+    }
+
+    private function siteName(): string
+    {
+        return $this->app->make(SiteBrandingServiceInterface::class)->siteName();
     }
 
     private function announcementBy(string $authorId): ContentPublishedNotification
