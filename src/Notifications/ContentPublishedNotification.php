@@ -21,6 +21,14 @@ final class ContentPublishedNotification extends Notification implements ShouldQ
     use Queueable;
 
     /**
+     * Seconds before each new attempt: without a wait the queue uses them all up at once, and a
+     * database or a channel that is away for a moment would lose the announcement.
+     *
+     * @var list<int>
+     */
+    public array $backoff = [30, 120];
+
+    /**
      * @param  string|null  $contentId  The announced record, asked about again before sending; null
      *                                  when nobody can be asked
      * @param  string|null  $sourceType  Who answers for it when it is another module's: the
@@ -69,7 +77,7 @@ final class ContentPublishedNotification extends Notification implements ShouldQ
         $contentId = $this->contentId ?? null;
 
         return $contentId === null
-            || app(PublishedContent::class)->has($this->message->contentType, $contentId, $this->sourceType ?? null);
+            || app(PublishedContent::class)->has($this->message->contentType, $contentId, $this->message->contentUrl, $this->sourceType ?? null);
     }
 
     /**

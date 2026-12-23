@@ -145,7 +145,7 @@ final class WithdrawnContentTest extends ModuleTestCase
         $this->runQueue();
 
         $this->assertSame(['Sample content'], $this->announcedTitles());
-        $this->assertSame([[$source, self::CONTENT_ID]], $content->asked);
+        $this->assertSame([[$source, self::CONTENT_ID, 'https://example.com/sample']], $content->asked);
     }
 
     #[DataProvider('announcedByOtherModules')]
@@ -180,6 +180,10 @@ final class WithdrawnContentTest extends ModuleTestCase
         $this->assertDatabaseCount('jobs', 1);
 
         $content->set($source, self::CONTENT_ID, AnnouncedContentStatus::Announceable);
+        $this->workOnce();
+        $this->assertSame([], $this->announcedTitles(), 'The next attempt waits.');
+
+        $this->travel(31)->seconds();
         $this->runQueue();
 
         $this->assertSame(['Sample content'], $this->announcedTitles());
@@ -192,6 +196,7 @@ final class WithdrawnContentTest extends ModuleTestCase
 
         for ($attempt = 1; $attempt <= 3; $attempt++) {
             $this->workOnce();
+            $this->travel(3)->minutes();
         }
 
         $this->assertSame([], $this->announcedTitles());
@@ -213,6 +218,20 @@ final class WithdrawnContentTest extends ModuleTestCase
 
         $this->assertSame(['Sample content'], $this->announcedTitles());
         $this->assertSame([], $content->asked);
+    }
+
+    /** As a queued listener would get it back from a job an earlier core wrote */
+    public function test_an_event_serialized_by_an_earlier_core_goes_out_unchecked(): void
+    {
+        $event = new ReflectionClass(ForumDiscussionStarted::class)->newInstanceWithoutConstructor();
+        foreach (['discussionId' => self::CONTENT_ID, 'title' => 'Sample content', 'url' => 'https://example.com/sample', 'excerpt' => '', 'tags' => []] as $property => $value) {
+            new ReflectionProperty(ForumDiscussionStarted::class, $property)->setValue($event, $value);
+        }
+
+        event($event);
+        $this->runQueue();
+
+        $this->assertSame(['Sample content'], $this->announcedTitles());
     }
 
     /**

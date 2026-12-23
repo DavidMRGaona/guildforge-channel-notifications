@@ -32,6 +32,7 @@ final readonly class AnnounceForumDiscussion
             ],
         );
 
-        Notification::send(new NotificationTarget, new ContentPublishedNotification($message, $event->discussionId, $event->sourceType));
+        // `??` covers an event an earlier core serialized, which leaves the property uninitialised
+        Notification::send(new NotificationTarget, new ContentPublishedNotification($message, $event->discussionId, $event->sourceType ?? null));
     }
 }

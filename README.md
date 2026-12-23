@@ -103,10 +103,10 @@ El observer `ContentPublishedObserver` escucha `EventModel`, `ArticleModel` y `G
 
 El listener `AnnounceGeneralSurvey` escucha `GeneralSurveyOpened` (core ≥ 3.30). El módulo de encuestas lo despacha la primera vez que abre una encuesta general marcada «Anunciar en los canales». El enlace es el público de la encuesta o la página de responder; el extracto es su descripción y no lleva imagen.
 
-Justo antes de cada envío se comprueba que el contenido se puede seguir anunciando (`PublishedContent`). Los eventos, artículos y galerías, por su `is_published`. Las encuestas y los temas del foro son de otros módulos, así que se pregunta por el contrato del core `AnnouncedContentInterface` (core ≥ 3.121), con el tipo y el id que trae el evento:
+Justo antes de cada envío se comprueba que el contenido se puede seguir anunciando (`PublishedContent`). Los eventos, artículos y galerías, por su `is_published`. Las encuestas y los temas del foro son de otros módulos, así que se pregunta por el contrato del core `AnnouncedContentInterface` (core ≥ 3.121), con el tipo, el id y la dirección que trae el evento:
 
-- Si se cerró, se ocultó o se borró, no sale. Tampoco si el módulo que lo anunció ya no está activo.
-- Si no se puede preguntar, el trabajo falla y la cola lo reintenta. Al agotar los intentos no sale.
+- Si se cerró, se ocultó, se borró o la dirección anunciada ya no vale, no sale. Tampoco si el módulo que lo anunció ya no está activo.
+- Si no se puede preguntar, el trabajo falla y la cola lo reintenta a los 30 segundos y a los dos minutos. Al agotar los intentos no sale.
 - Un evento sin tipo viene de una versión anterior del foro o de las encuestas, que no ofrece a quién preguntar: sale sin comprobar. Lo mismo un trabajo encolado antes de actualizar.
 
 ### Flujo

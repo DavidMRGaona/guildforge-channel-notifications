@@ -22,9 +22,11 @@ final readonly class PublishedContent
      * it counts as published. Nobody answering for its source (its module was disabled) does not. A
      * failure throws: the queued job is tried again.
      *
+     * @param  string  $url  the address in the announcement, which may no longer lead to it
+     *
      * @throws RuntimeException when its source could not be asked
      */
-    public function has(ContentType $type, string $id, ?string $sourceType = null): bool
+    public function has(ContentType $type, string $id, string $url, ?string $sourceType = null): bool
     {
         $model = $type->modelClass();
 
@@ -36,7 +38,7 @@ final readonly class PublishedContent
             return true;
         }
 
-        $status = $this->announced->statusOf($sourceType, $id);
+        $status = $this->announced->statusOf($sourceType, $id, $url);
 
         if ($status === AnnouncedContentStatus::Failed) {
             throw new RuntimeException("Whether content of type '{$sourceType}' can still be announced could not be asked.");
