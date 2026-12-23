@@ -38,6 +38,6 @@ final readonly class AnnounceGeneralSurvey
             ],
         );
 
-        Notification::send(new NotificationTarget, new ContentPublishedNotification($message));
+        Notification::send(new NotificationTarget, new ContentPublishedNotification($message, $event->surveyId, $event->sourceType));
     }
 }

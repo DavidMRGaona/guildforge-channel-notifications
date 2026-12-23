@@ -32,6 +32,6 @@ final readonly class AnnounceForumDiscussion
             ],
         );
 
-        Notification::send(new NotificationTarget, new ContentPublishedNotification($message));
+        Notification::send(new NotificationTarget, new ContentPublishedNotification($message, $event->discussionId, $event->sourceType));
     }
 }

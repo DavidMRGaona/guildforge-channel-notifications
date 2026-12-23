@@ -17,7 +17,7 @@ Módulo de GuildForge que avisa en canales externos (Telegram, Discord, Slack y 
 
 ## Requisitos
 
-- GuildForge core `^3.117.0` (contrato de datos personales, core#1055)
+- GuildForge core `^3.121.0` (preguntar si algo anunciado se puede seguir anunciando, core#1169. Antes, contrato de datos personales, core#1055)
 - PHP >= 8.5, Laravel >= 13, Filament 5
 
 El core rechaza el módulo si no se cumplen (`module.json` → `requires`).
@@ -102,6 +102,12 @@ El observer `ContentPublishedObserver` escucha `EventModel`, `ArticleModel` y `G
 - Editar un contenido ya publicado sin cambiar `is_published` no genera notificación.
 
 El listener `AnnounceGeneralSurvey` escucha `GeneralSurveyOpened` (core ≥ 3.30). El módulo de encuestas lo despacha la primera vez que abre una encuesta general marcada «Anunciar en los canales». El enlace es el público de la encuesta o la página de responder; el extracto es su descripción y no lleva imagen.
+
+Justo antes de cada envío se comprueba que el contenido se puede seguir anunciando (`PublishedContent`). Los eventos, artículos y galerías, por su `is_published`. Las encuestas y los temas del foro son de otros módulos, así que se pregunta por el contrato del core `AnnouncedContentInterface` (core ≥ 3.121), con el tipo y el id que trae el evento:
+
+- Si se cerró, se ocultó o se borró, no sale. Tampoco si el módulo que lo anunció ya no está activo.
+- Si no se puede preguntar, el trabajo falla y la cola lo reintenta. Al agotar los intentos no sale.
+- Un evento sin tipo viene de una versión anterior del foro o de las encuestas, que no ofrece a quién preguntar: sale sin comprobar. Lo mismo un trabajo encolado antes de actualizar.
 
 ### Flujo
 
