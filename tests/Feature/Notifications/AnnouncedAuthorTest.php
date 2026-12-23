@@ -75,6 +75,7 @@ final class AnnouncedAuthorTest extends ModuleTestCase
     {
         yield 'none' => [null];
         yield 'blank' => ['  '];
+        yield 'only a no-break space' => ["\u{00A0}"];
     }
 
     public function test_the_site_signs_for_a_deactivated_account(): void
@@ -100,11 +101,22 @@ final class AnnouncedAuthorTest extends ModuleTestCase
         $this->assertSame('By [Anónimo]', $this->announcementBy((string) $author->id)->toTelegram()['text']);
     }
 
-    public function test_a_bot_without_a_name_of_its_own_is_announced_as_the_site_shows_it(): void
+    /** As the page of the article shows it, whether the bot has a name of its own or not */
+    #[DataProvider('botNames')]
+    public function test_the_site_signs_for_a_bot(?string $displayName): void
     {
-        $bot = UserModel::factory()->create(['bot_key' => 'example.herald', 'name' => 'internal-label', 'display_name' => null]);
+        $bot = UserModel::factory()->create(['bot_key' => 'example.herald', 'name' => 'internal-label', 'display_name' => $displayName]);
 
         $this->assertSame("By [{$this->siteName()}]", $this->announcementBy((string) $bot->id)->toTelegram()['text']);
+    }
+
+    /**
+     * @return iterable<string, array{?string}>
+     */
+    public static function botNames(): iterable
+    {
+        yield 'without a name of its own' => [null];
+        yield 'with one' => ['Herald'];
     }
 
     #[DataProvider('channels')]
@@ -135,13 +147,6 @@ final class AnnouncedAuthorTest extends ModuleTestCase
         foreach (NotificationChannel::cases() as $channel) {
             yield $channel->value => [$channel];
         }
-    }
-
-    public function test_a_bot_that_signs_an_article_is_named(): void
-    {
-        $bot = UserModel::factory()->create(['bot_key' => 'example.herald', 'display_name' => 'Herald']);
-
-        $this->assertSame('By [Herald]', $this->announcementBy((string) $bot->id)->toTelegram()['text']);
     }
 
     /**

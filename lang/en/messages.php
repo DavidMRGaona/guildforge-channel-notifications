@@ -18,7 +18,7 @@ return [
         'record' => [
             'title' => 'Your name in the article announcements',
             'what_label' => 'What may have been sent',
-            'what' => 'Your public name, or your account name if you had no public name',
+            'what' => 'Your public name. If you had none or your account was deactivated, the name of the association. Announcements sent by earlier versions may have carried your account name if you had no public name',
             'where_label' => 'Where',
             'where' => 'On the Telegram, Discord, Slack or WhatsApp channels the website had on when it was published',
             'sent_label' => 'Whether it was sent',

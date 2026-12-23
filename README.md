@@ -84,7 +84,7 @@ En WhatsApp se envía un mensaje por destinatario con la API de WhatsApp Cloud (
 | `{end_date}` | Fecha y hora de fin | Eventos |
 | `{location}` | Ubicación | Eventos |
 | `{price}` | Precio (para socios y no socios, uno solo si es el mismo, o «Gratis») | Eventos |
-| `{author}` | Autor, leído al enviar con la misma regla que la web (core#1164): su nombre público, o el nombre de la asociación si no lo tiene o su cuenta está desactivada | Artículos |
+| `{author}` | Autor, leído al enviar con la misma regla que la web (core#1164): su nombre público, o la asociación si no lo tiene o su cuenta está desactivada. Una cuenta anonimizada sale con el nombre genérico de los ajustes del sitio | Artículos |
 | `{photo_count}` | Número de fotos | Galerías |
 | `{close_date}` | Cierre de la encuesta, o «Sin fecha de cierre» | Encuestas |
 | `{survey_kind}` | «Nueva encuesta» o «Nuevo sondeo» | Encuestas |
@@ -138,7 +138,7 @@ El módulo da al core una fuente de datos personales (`channel-notifications.ann
 
 La web no guarda registro de los envíos, así que la lista de artículos sale de lo que la cuenta firma hoy. Puede faltar alguno (publicado sin fecha y retirado, borrado o que ahora firma otra persona) y puede haber alguno que se anunció cuando lo firmaba otra. No se lista nada mientras la página de ajustes no se haya guardado nunca: basta guardarla una vez, aunque sea con todo apagado.
 
-Los trabajos en cola llevan el id del autor, nunca su nombre: se lee al enviar. Sin nombre público o con la cuenta desactivada firma la asociación, y una cuenta anonimizada sale con el nombre genérico de los ajustes. Un bot sale con el nombre que enseña la web. Los anuncios de artículos encolados por una versión anterior salen sin autor. Los fallos de WhatsApp se registran con la posición del destinatario en la lista, sin el número.
+Los trabajos en cola llevan el id del autor, nunca su nombre: se lee al enviar. Sin nombre público o con la cuenta desactivada firma la asociación, y una cuenta anonimizada sale con el nombre genérico de los ajustes del sitio. Los artículos de un bot los firma la asociación, como en la web. Los anuncios de artículos encolados por una versión anterior salen sin autor. Los fallos de WhatsApp se registran con la posición del destinatario en la lista, sin el número.
 
 ## Permisos
 
