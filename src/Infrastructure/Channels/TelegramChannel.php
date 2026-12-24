@@ -6,7 +6,7 @@ namespace Modules\ChannelNotifications\Infrastructure\Channels;
 
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
+use Modules\ChannelNotifications\Domain\Enums\NotificationChannel;
 use Modules\ChannelNotifications\Notifications\ContentPublishedNotification;
 
 final class TelegramChannel
@@ -42,13 +42,10 @@ final class TelegramChannel
             }
 
             if ($response->failed()) {
-                Log::warning('Telegram notification failed', [
-                    'status' => $response->status(),
-                    'body' => $response->body(),
-                ]);
+                FailedDelivery::refused(NotificationChannel::Telegram, $response);
             }
         } catch (\Throwable $e) {
-            Log::error('Telegram notification error', ['error' => $e->getMessage()]);
+            FailedDelivery::unsent(NotificationChannel::Telegram, $e);
         }
     }
 }

@@ -6,7 +6,7 @@ namespace Modules\ChannelNotifications\Infrastructure\Channels;
 
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
+use Modules\ChannelNotifications\Domain\Enums\NotificationChannel;
 use Modules\ChannelNotifications\Notifications\ContentPublishedNotification;
 
 final class DiscordChannel
@@ -40,13 +40,10 @@ final class DiscordChannel
             ]);
 
             if ($response->failed()) {
-                Log::warning('Discord notification failed', [
-                    'status' => $response->status(),
-                    'body' => $response->body(),
-                ]);
+                FailedDelivery::refused(NotificationChannel::Discord, $response);
             }
         } catch (\Throwable $e) {
-            Log::error('Discord notification error', ['error' => $e->getMessage()]);
+            FailedDelivery::unsent(NotificationChannel::Discord, $e);
         }
     }
 }

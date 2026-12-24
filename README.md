@@ -120,7 +120,7 @@ Contenido publicado
           → el canal envía por HTTP (API de Telegram, webhook de Discord o Slack, API de WhatsApp / webhook)
 ```
 
-Los fallos de envío se registran en el log, sin teléfonos, y no interrumpen el resto de canales.
+Los fallos de envío se registran en el log con el canal, el estado, el código de error del servicio y la clase de la excepción. Nunca con teléfonos, tokens ni direcciones de webhook, y no interrumpen el resto de canales.
 
 ### Formato por canal
 

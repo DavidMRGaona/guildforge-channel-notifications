@@ -58,6 +58,7 @@ return [
             'test' => 'Send test',
             'test_success' => 'Test message sent.',
             'test_error' => 'The test message could not be sent: :error',
+            'test_failed' => 'The test message could not be sent. Check the channel details and try again.',
             'test_impersonating' => 'No test messages are sent while impersonating.',
             'test_disabled' => 'The channel is off. Turn it on in the form to send the test.',
             'test_missing_fields' => 'These fields of the form are still empty: :fields.',
