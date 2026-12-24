@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\ChannelNotifications\Infrastructure\Channels;
 
+use Illuminate\Http\Client\Response;
 use RuntimeException;
 
 /**
@@ -12,11 +13,23 @@ use RuntimeException;
  */
 final class RefusedTestMessage extends RuntimeException
 {
-    public function __construct(
+    private function __construct(
         string $message,
         public readonly int $status,
         public readonly ?int $errorCode,
     ) {
         parent::__construct($message);
+    }
+
+    /**
+     * @param  mixed  $reason  what the provider says, when it says something
+     */
+    public static function from(Response $response, mixed $reason = null): self
+    {
+        return new self(
+            is_string($reason) && $reason !== '' ? $reason : "HTTP {$response->status()}",
+            $response->status(),
+            FailedDelivery::errorCodeOf($response),
+        );
     }
 }

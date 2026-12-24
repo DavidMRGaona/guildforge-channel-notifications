@@ -30,13 +30,12 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use Modules\ChannelNotifications\Domain\Enums\ContentType;
 use Modules\ChannelNotifications\Domain\Enums\NotificationChannel;
 use Modules\ChannelNotifications\Domain\ValueObjects\NotificationMessage;
+use Modules\ChannelNotifications\Infrastructure\Channels\FailedDelivery;
 use Modules\ChannelNotifications\Infrastructure\Channels\RefusedTestMessage;
 use Modules\ChannelNotifications\Infrastructure\Services\TemplateRenderer;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -252,14 +251,20 @@ final class NotificationChannelSettings extends Page implements HasForms
                 ->title(__('channel-notifications::messages.settings.actions.test_success'))
                 ->success()
                 ->send();
-        } catch (Throwable $e) {
+        } catch (RefusedTestMessage $refused) {
             // A provider may repeat the recipient's number in its error text: on screen, never in the log
-            Log::error('Test notification failed', $e instanceof RefusedTestMessage
-                ? ['channel' => $channelValue, 'status' => $e->status, 'error_code' => $e->errorCode]
-                : ['channel' => $channelValue, 'error' => $e->getMessage()]);
+            FailedDelivery::refusedWith($channel, $refused->status, $refused->errorCode, ['test' => true]);
 
             Notification::make()
-                ->title(__('channel-notifications::messages.settings.actions.test_error', ['error' => $e->getMessage()]))
+                ->title(__('channel-notifications::messages.settings.actions.test_error', ['error' => $refused->getMessage()]))
+                ->danger()
+                ->send();
+        } catch (Throwable $e) {
+            // Not even on screen: the message repeats the address, with the token or the secret the form hides
+            FailedDelivery::unsent($channel, $e, ['test' => true]);
+
+            Notification::make()
+                ->title(__('channel-notifications::messages.settings.actions.test_failed'))
                 ->danger()
                 ->send();
         }
@@ -544,7 +549,7 @@ final class NotificationChannelSettings extends Page implements HasForms
         ]);
 
         if ($response->failed()) {
-            throw new RuntimeException($response->json('description', 'Unknown error'));
+            throw RefusedTestMessage::from($response, $response->json('description'));
         }
     }
 
@@ -564,7 +569,7 @@ final class NotificationChannelSettings extends Page implements HasForms
         ]);
 
         if ($response->failed()) {
-            throw new RuntimeException("HTTP {$response->status()}");
+            throw RefusedTestMessage::from($response);
         }
     }
 
@@ -583,7 +588,7 @@ final class NotificationChannelSettings extends Page implements HasForms
         ]);
 
         if ($response->failed()) {
-            throw new RuntimeException("HTTP {$response->status()}");
+            throw RefusedTestMessage::from($response);
         }
     }
 
@@ -615,13 +620,7 @@ final class NotificationChannelSettings extends Page implements HasForms
                 ]);
 
             if ($response->failed()) {
-                $code = $response->json('error.code');
-
-                throw new RefusedTestMessage(
-                    (string) $response->json('error.message', "HTTP {$response->status()}"),
-                    $response->status(),
-                    is_numeric($code) ? (int) $code : null,
-                );
+                throw RefusedTestMessage::from($response, $response->json('error.message'));
             }
         }
 
@@ -639,7 +638,7 @@ final class NotificationChannelSettings extends Page implements HasForms
             ]);
 
             if ($response->failed()) {
-                throw new RuntimeException("Webhook HTTP {$response->status()}");
+                throw RefusedTestMessage::from($response, "Webhook HTTP {$response->status()}");
             }
         }
     }

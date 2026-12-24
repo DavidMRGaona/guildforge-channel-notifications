@@ -7,7 +7,7 @@ namespace Modules\ChannelNotifications\Infrastructure\Channels;
 use App\Application\Services\TimezoneServiceInterface;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
+use Modules\ChannelNotifications\Domain\Enums\NotificationChannel;
 use Modules\ChannelNotifications\Notifications\ContentPublishedNotification;
 
 final class WhatsAppChannel
@@ -72,18 +72,10 @@ final class WhatsAppChannel
                     ->post($url, $payload);
 
                 if ($response->failed()) {
-                    // Not the body: Meta may repeat the number in its error text
-                    Log::warning('WhatsApp notification failed', [
-                        'recipient_position' => $position + 1,
-                        'status' => $response->status(),
-                        'error_code' => $response->json('error.code'),
-                    ]);
+                    FailedDelivery::refused(NotificationChannel::WhatsApp, $response, ['recipient_position' => $position + 1]);
                 }
             } catch (\Throwable $e) {
-                Log::warning('WhatsApp notification error', [
-                    'recipient_position' => $position + 1,
-                    'error' => $e->getMessage(),
-                ]);
+                FailedDelivery::unsent(NotificationChannel::WhatsApp, $e, ['recipient_position' => $position + 1]);
             }
         }
     }
@@ -110,16 +102,10 @@ final class WhatsAppChannel
             ]);
 
             if ($response->failed()) {
-                Log::warning('WhatsApp webhook failed', [
-                    'url' => $webhookUrl,
-                    'status' => $response->status(),
-                ]);
+                FailedDelivery::refused(NotificationChannel::WhatsApp, $response, ['through' => 'webhook']);
             }
         } catch (\Throwable $e) {
-            Log::warning('WhatsApp webhook error', [
-                'url' => $webhookUrl,
-                'error' => $e->getMessage(),
-            ]);
+            FailedDelivery::unsent(NotificationChannel::WhatsApp, $e, ['through' => 'webhook']);
         }
     }
 

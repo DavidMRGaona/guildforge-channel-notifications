@@ -11,6 +11,7 @@ use App\Domain\Impersonation\Enums\ImpersonationMode;
 use App\Filament\Clusters\SettingsCluster;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Http;
@@ -361,6 +362,65 @@ final class NotificationChannelSettingsTest extends ModuleTestCase
         $this->assertStringContainsString('"status":400', $logged[0]);
         $this->assertStringContainsString('"error_code":131030', $logged[0]);
         $this->assertStringNotContainsString('34612345678', $logged[0]);
+    }
+
+    /**
+     * The address carries the token or the secret, which the form hides (#56).
+     *
+     * @param  array<string, mixed>  $form
+     */
+    #[DataProvider('addressesThatCarryASecret')]
+    public function test_a_test_message_that_cannot_be_sent_tells_no_address(string $channel, array $form, bool $isFake): void
+    {
+        $logged = [];
+        Log::listen(static function (MessageLogged $entry) use (&$logged): void {
+            $logged[] = $entry->message.' '.json_encode($entry->context);
+        });
+        Http::preventStrayRequests();
+        if ($isFake) {
+            Http::fake(static fn (Request $request): never => throw new ConnectionException("cURL error 28: timed out for {$request->url()}"));
+        }
+
+        Livewire::test(NotificationChannelSettings::class)
+            ->fillForm($form)
+            ->call('sendTest', $channel, 'event')
+            // The whole notice: nothing of the error is added to it
+            ->assertNotified(__('channel-notifications::messages.settings.actions.test_failed'));
+
+        $this->assertCount(1, $logged);
+        $this->assertStringContainsString($channel, $logged[0]);
+        $this->assertStringContainsString('Exception', $logged[0]);
+        $this->assertStringNotContainsString('S3cr3t', $logged[0]);
+    }
+
+    /**
+     * @return array<string, array{string, array<string, mixed>, bool}>
+     */
+    public static function addressesThatCarryASecret(): array
+    {
+        return [
+            'telegram' => ['telegram', [
+                'notifications_telegram_enabled' => true,
+                'notifications_telegram_bot_token' => '123:S3cr3t',
+                'notifications_telegram_chat_id' => '-100456',
+            ], true],
+            'discord' => ['discord', [
+                'notifications_discord_enabled' => true,
+                'notifications_discord_webhook_url' => 'https://discord.test/api/webhooks/1/S3cr3t',
+            ], true],
+            'slack' => ['slack', [
+                'notifications_slack_enabled' => true,
+                'notifications_slack_webhook_url' => 'https://hooks.slack.test/services/T/B/S3cr3t',
+            ], true],
+            'whatsapp webhook' => ['whatsapp', [
+                'notifications_whatsapp_enabled' => true,
+                'notifications_whatsapp_webhook_url' => 'https://bot.test/hook/S3cr3t',
+            ], true],
+            'an address that is not one' => ['slack', [
+                'notifications_slack_enabled' => true,
+                'notifications_slack_webhook_url' => 'https:///services/T/B/S3cr3t',
+            ], false],
+        ];
     }
 
     public function test_the_test_message_says_the_channel_is_disabled_instead_of_asking_to_save(): void

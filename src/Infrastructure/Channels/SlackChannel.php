@@ -6,7 +6,7 @@ namespace Modules\ChannelNotifications\Infrastructure\Channels;
 
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
+use Modules\ChannelNotifications\Domain\Enums\NotificationChannel;
 use Modules\ChannelNotifications\Notifications\ContentPublishedNotification;
 
 final class SlackChannel
@@ -68,13 +68,10 @@ final class SlackChannel
             ]);
 
             if ($response->failed()) {
-                Log::warning('Slack notification failed', [
-                    'status' => $response->status(),
-                    'body' => $response->body(),
-                ]);
+                FailedDelivery::refused(NotificationChannel::Slack, $response);
             }
         } catch (\Throwable $e) {
-            Log::error('Slack notification error', ['error' => $e->getMessage()]);
+            FailedDelivery::unsent(NotificationChannel::Slack, $e);
         }
     }
 }
