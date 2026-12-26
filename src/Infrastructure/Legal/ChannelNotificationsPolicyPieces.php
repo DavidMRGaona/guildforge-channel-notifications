@@ -25,7 +25,7 @@ final class ChannelNotificationsPolicyPieces extends AbstractPrivacyPolicyPieces
             new PolicyUseDTO(
                 key: 'channel-notifications.announcements',
                 title: 'Anuncios en otras plataformas',
-                data: 'Si la asociación lo ha activado, puede enviar un anuncio a Telegram, Discord, Slack o WhatsApp cuando {{anunciado}}. El anuncio lleva el título, un extracto, el enlace y, a veces, la imagen. El extracto de lo que escribe una persona no lleva el nombre de quien lo escribe. Solo los artículos llevan el nombre público del autor, si lo tiene. Si avisa por WhatsApp, guarda también los teléfonos de quienes quieren recibir esos avisos, y WhatsApp recibe además ese teléfono. Si avisa por Telegram, guarda el identificador del chat donde se publican, que puede ser el de una persona.',
+                data: 'Si la asociación lo ha activado, puede enviar un anuncio a Telegram, Discord, Slack o WhatsApp cuando {{anunciado}}. El anuncio lleva el título, un extracto, el enlace y, a veces, la imagen. El extracto de lo que escribe una persona no lleva el nombre de quien lo escribe. Solo los artículos llevan el nombre público del autor, si lo tiene. Si avisa por WhatsApp a personas concretas, guarda también sus teléfonos, y WhatsApp los recibe para enviarles el aviso. Si avisa por Telegram, guarda el identificador del chat donde se publican, que puede ser el de una persona.',
                 legalBasis: 'Interés legítimo en difundir lo que publica la asociación (art. 6.1.f RGPD) para el nombre del autor y los extractos, y consentimiento (art. 6.1.a) para quien da su teléfono o su chat. Para las imágenes, lo indicado en "Fotografías".',
                 legalBases: [PersonalDataLegalBasis::LegitimateInterests, PersonalDataLegalBasis::Consent],
                 mandatory: 'No.',
@@ -44,7 +44,7 @@ final class ChannelNotificationsPolicyPieces extends AbstractPrivacyPolicyPieces
     public function recipients(): array
     {
         return [
-            new PolicyLineDTO('Las plataformas de anuncios (Telegram, Discord, Slack o WhatsApp), si la asociación las usa, que reciben lo que se anuncia y, en los artículos, el nombre público del autor. WhatsApp recibe además el teléfono de quien quiere recibir los avisos.', order: 1),
+            new PolicyLineDTO('Las plataformas de anuncios (Telegram, Discord, Slack o WhatsApp), si la asociación las usa, que reciben lo que se anuncia y, en los artículos, el nombre público del autor. WhatsApp recibe además el teléfono de las personas a las que se avisa.', order: 1),
             new PolicyLineDTO('El servicio que reenvía los anuncios a grupos de WhatsApp, si la asociación usa uno, que recibe lo mismo que se anuncia, sin ningún teléfono.', order: 2),
         ];
     }
@@ -52,7 +52,9 @@ final class ChannelNotificationsPolicyPieces extends AbstractPrivacyPolicyPieces
     public function transfers(): array
     {
         return [
-            new PolicyLineDTO('Las plataformas de anuncios, si la asociación las usa, también pueden tratar lo que se anuncia, incluido el nombre público del autor de un artículo, y los teléfonos de quienes reciben los avisos por WhatsApp, fuera del Espacio Económico Europeo. No las contrata la asociación y se rigen por sus propias políticas de privacidad.'),
+            new PolicyLineDTO('Telegram, Discord y Slack, si la asociación los usa para sus anuncios, también pueden tratar lo que se anuncia, incluido el nombre público del autor de un artículo, fuera del Espacio Económico Europeo. No los contrata la asociación y se rigen por sus propias políticas de privacidad.', order: 1),
+            new PolicyLineDTO('WhatsApp, si la asociación lo usa para sus anuncios con una cuenta de empresa de Meta, también puede tratar fuera del Espacio Económico Europeo lo que se anuncia y los teléfonos de las personas a las que se avisa, según las condiciones de esa cuenta y su política de privacidad.', order: 2),
+            new PolicyLineDTO('El servicio que reenvía los anuncios a grupos de WhatsApp, si la asociación usa uno, puede estar dentro o fuera del Espacio Económico Europeo, según el que haya elegido.', order: 3),
         ];
     }
 }

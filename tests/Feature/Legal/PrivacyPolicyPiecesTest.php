@@ -64,6 +64,11 @@ final class PrivacyPolicyPiecesTest extends PrivacyPolicyPiecesTestCase
     {
         $this->assertStringContainsString('WhatsApp recibe además el teléfono', $this->policyPieces()->recipients[0]->text);
         $this->assertStringContainsString('que recibe lo mismo que se anuncia, sin ningún teléfono.', $this->policyPieces()->recipients[1]->text);
+        // An account with Meta is needed, so it is told apart from the platforms nobody signs up to
+        [$platforms, $whatsapp, $service] = array_map(static fn ($line): string => $line->text, $this->policyPieces()->transfers);
+        $this->assertStringNotContainsString('WhatsApp', $platforms);
+        $this->assertStringContainsString('con una cuenta de empresa de Meta', $whatsapp);
+        $this->assertStringContainsString('puede estar dentro o fuera del Espacio Económico Europeo', $service);
         Http::fake();
         $config = $this->createStub(ChannelConfigServiceInterface::class);
         $config->method('getChannelCredentials')->willReturn(['recipients' => '34612345678', 'access_token' => 'x', 'phone_number_id' => '1', 'webhook_url' => 'https://puente.example.test/grupos']);
