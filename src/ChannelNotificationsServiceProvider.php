@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\ChannelNotifications;
 
+use App\Application\Legal\Contracts\PrivacyPolicyPiecesInterface;
 use App\Application\Modules\DTOs\PermissionDTO;
 use App\Application\PersonalData\Contracts\PersonalDataSourceInterface;
 use App\Domain\Forum\Events\ForumDiscussionStarted;
@@ -15,6 +16,7 @@ use App\Modules\ModuleServiceProvider;
 use Illuminate\Support\Facades\Event;
 use Modules\ChannelNotifications\Application\Services\ChannelConfigServiceInterface;
 use Modules\ChannelNotifications\Filament\Pages\NotificationChannelSettings;
+use Modules\ChannelNotifications\Infrastructure\Legal\ChannelNotificationsPolicyPieces;
 use Modules\ChannelNotifications\Infrastructure\Observers\ContentPublishedObserver;
 use Modules\ChannelNotifications\Infrastructure\PersonalData\AnnouncementsPersonalDataSource;
 use Modules\ChannelNotifications\Infrastructure\Services\ChannelConfigService;
@@ -58,6 +60,16 @@ final class ChannelNotificationsServiceProvider extends ModuleServiceProvider
     public function registerPersonalDataSources(): array
     {
         return [AnnouncementsPersonalDataSource::class];
+    }
+
+    /**
+     * What the privacy policy says about the module (core >= 3.128, core#1278).
+     *
+     * @return array<class-string<PrivacyPolicyPiecesInterface>>
+     */
+    public function registerPrivacyPolicyPieces(): array
+    {
+        return [ChannelNotificationsPolicyPieces::class];
     }
 
     /**
